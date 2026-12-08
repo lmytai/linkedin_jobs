@@ -1,25 +1,29 @@
 nap:
   postings: data/raw/postings.csv
-  salaries: data/raw/jobs/salaries.csv
   job_industries: data/raw/jobs/job_industries.csv
   industries: data/raw/mappings/industries.csv
+  companies: data/raw/companies/companies.csv
+
   dau_ra: data/interim/linkedin_jobs.csv
+  dau_ra_tin_nganh: data/interim/linkedin_job_industries.csv
 
   cot_bat_buoc:
     postings:
       - job_id
-      - title
-      - location
+      - company_id
+      - listed_time
       - formatted_experience_level
-      - work_type
-      - original_listed_time
-    salaries:
-      - job_id
       - min_salary
       - med_salary
       - max_salary
       - pay_period
       - currency
-      - compensation_type
     job_industries: [job_id, industry_id]
     industries: [industry_id, industry_name]
+    companies: [company_id, company_size]
+
+lam_sach:
+  nam_phan_tich: 2024
+  don_vi_thoi_gian: ms
+  tien_te_luong: USD
+  ky_tra_luong: YEARLY
