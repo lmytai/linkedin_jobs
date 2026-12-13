@@ -1,0 +1,39 @@
+nap:
+  thu_muc_raw: data/raw
+  postings:
+    duong_dan: data/raw/postings.csv
+    kich_thuoc_khoi: 10000
+    cot:
+      - job_id
+      - company_id
+      - company_name
+      - title
+      - location
+      - max_salary
+      - med_salary
+      - min_salary
+      - currency
+      - pay_period
+      - normalized_salary
+      - formatted_experience_level
+      - listed_time
+
+  job_industries:
+    duong_dan: data/raw/jobs/job_industries.csv
+    cot:
+      - job_id
+      - industry_id
+
+  industries:
+    duong_dan: data/raw/mappings/industries.csv
+    cot:
+      - industry_id
+      - industry_name
+
+  companies:
+    duong_dan: data/raw/companies/companies.csv
+    cot:
+      - company_id
+      - company_size
+
+  dau_ra: data/interim/linkedin_jobs.csv
