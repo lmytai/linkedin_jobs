@@ -203,3 +203,122 @@ def test_cau_hinh_bat_loi_truoc_khi_ghi(tmp_path, muc, khoa, gia_tri):
         CauHinh(du_lieu, Path("mau.yaml"), tmp_path)
     assert not list(tmp_path.iterdir())
 
+@pytest.fixture
+def du_an_nho(tmp_path):
+    """Dựng một bản độc lập, chỉ có mã và bốn nguồn mẫu."""
+    shutil.copy(GOC / "chay.py", tmp_path)
+    shutil.copytree(GOC / "src", tmp_path / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(MAU, tmp_path / "data/raw")
+    cau_hinh = yaml.safe_load((GOC / "cau_hinh.yaml").read_text(encoding="utf-8"))
+    cau_hinh["phan_tich"].update(nguong_co_luong=2)
+    cau_hinh["bieu_do"].update(dpi=150, so_nhom=1)
+    (tmp_path / "mau.yaml").write_text(yaml.safe_dump(cau_hinh), encoding="utf-8")
+    return tmp_path
+
+
+def _chay(goc, buoc):
+    return subprocess.run(
+        [sys.executable, "chay.py", "--giai-doan", buoc, "--cau-hinh", "mau.yaml"],
+        cwd=goc, capture_output=True, text=True, encoding="utf-8", timeout=120,
+        env={**os.environ, "PYTHONUTF8": "1"},
+    )
+
+
+def test_lam_sach_chon_nam_theo_yaml(du_an_nho):
+    tep = du_an_nho / "mau.yaml"
+    cfg = yaml.safe_load(tep.read_text(encoding="utf-8"))
+    cfg["lam_sach"]["nam"] = 2023
+    tep.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    assert _chay(du_an_nho, "nap").returncode == 0
+    loi = _chay(du_an_nho, "lam-sach")
+    assert loi.returncode != 0 and "Traceback" not in loi.stderr
+    assert "2023" in loi.stderr and "lam_sach.nam" in loi.stderr
+
+    # Chỉ đổi thời điểm của một tin trong bảng trung gian của dự án thử.
+    bang = du_an_nho / cfg["nap"]["dau_ra"]
+    tin = pd.read_csv(bang)
+    tin.loc[tin["job_id"].eq(101), "listed_time"] = 1704067199999
+    tin.to_csv(bang, index=False)
+    lan_chay = _chay(du_an_nho, "lam-sach")
+    assert lan_chay.returncode == 0, lan_chay.stderr
+    sach = pd.read_csv(du_an_nho / cfg["lam_sach"]["dau_ra"])
+    assert sach["job_id"].tolist() == [101]
+    assert pd.to_datetime(sach["listed_at"], utc=True).dt.year.tolist() == [2023]
+
+
+def test_chay_tat_ca_tu_thu_muc_trong(du_an_nho):
+    goc = du_an_nho
+    raw = goc / "data/raw"
+    truoc = {tep: tep.read_bytes() for tep in raw.rglob("*.csv")}
+    lan_chay = _chay(goc, "tat-ca")
+    assert lan_chay.returncode == 0, lan_chay.stderr
+    cac_buoc = ["nap", "lam-sach", "phan-tich", "bieu-do"]
+    assert lan_chay.stdout.splitlines() == [f"[xong] {ten}" for ten in cac_buoc]
+    assert {tep: tep.read_bytes() for tep in raw.rglob("*.csv")} == truoc
+    nhat_ky = (goc / "ket_qua/nhat_ky.log").read_text(encoding="utf-8")
+    for ten in cac_buoc:
+        assert f"Bắt đầu {ten}" in nhat_ky
+        assert f"{ten} | so_dong_vao=" in nhat_ky
+    tom_tat = json.loads((goc / "ket_qua/tom_tat.json").read_text(encoding="utf-8"))
+    assert set(tom_tat) == {
+        "nhom", "thanh_vien", "cau_hoi", "nguon_du_lieu", "so_dong_tho", "so_dong_sach",
+        "thong_ke_lam_sach", "ket_qua", "hinh", "bang", "seed", "phien_ban_python",
+        "thoi_gian_chay_giay",
+    }
+    assert (tom_tat["so_dong_tho"], tom_tat["so_dong_sach"]) == (6, 5)
+    assert tom_tat["ket_qua"]["chenh_lech_quy_mo_lon_nhat_usd_nam"] == 50000
+    assert tom_tat["ket_qua"]["trung_vi_toan_mau_usd_nam"] == 85000
+    for khoa in ("hinh", "bang"):
+        assert len(set(tom_tat[khoa])) == (7 if khoa == "hinh" else 8)
+        assert all((goc / ten).stat().st_size > 0 for ten in tom_tat[khoa])
+
+
+def test_chay_thieu_cot_neu_ro_tep_va_khong_in_truy_vet(du_an_nho):
+    tep = du_an_nho / "data/raw/postings.csv"
+    pd.read_csv(tep).drop(columns="job_id").to_csv(tep, index=False)
+    lan_chay = _chay(du_an_nho, "nap")
+    assert lan_chay.returncode != 0
+    assert "postings.csv" in lan_chay.stderr and "job_id" in lan_chay.stderr
+    assert "Traceback" not in lan_chay.stderr
+    assert not (du_an_nho / "ket_qua/tom_tat.json").exists()
+
+
+def test_nap_du_lieu_hai_nguon_doc_cung_ket_qua():
+    from src.linkedin_jobs.nap import NguonCsv, NguonCsvTheoKhoi
+    cot = ["job_id", "company_id", "title"]
+    tep = MAU / "postings.csv"
+    pd.testing.assert_frame_equal(
+        NguonCsv(tep, cot).doc(), NguonCsvTheoKhoi(tep, cot, 2).doc()
+    )
+
+
+def test_nap_du_lieu_dung_nguon_duoc_truyen_vao(tmp_path):
+    from src.linkedin_jobs.lop_co_so import NguonDuLieu
+
+    class NguonMau(NguonDuLieu):
+        def __init__(self, bang):
+            self.bang = bang
+            self.so_lan = 0
+
+        def doc(self):
+            self.so_lan += 1
+            return self.bang.copy()
+
+    nguon = {
+        "postings": NguonMau(pd.DataFrame({"job_id": [1], "company_id": [10]})),
+        "companies": NguonMau(pd.DataFrame({"company_id": [10], "company_size": [3]})),
+    }
+    muc = {ten: {"duong_dan": ten + ".csv", "cot": obj.bang.columns.tolist()}
+           for ten, obj in nguon.items()}
+    kq = NapLinkedIn(muc, tmp_path, nguon).ghep_cong_ty()
+    assert kq["company_size"].tolist() == [3]
+    assert all(obj.so_lan == 1 for obj in nguon.values())
+    assert not list(tmp_path.iterdir())
+
+
+def test_nap_du_lieu_kich_thuoc_khoi_sai():
+    from src.linkedin_jobs.nap import NguonCsvTheoKhoi
+    for n in [0, -1, True, 1.5]:
+        with pytest.raises(DuLieuKhongHopLeError, match="nguyên dương"):
+            NguonCsvTheoKhoi(MAU / "postings.csv", ["job_id"], n)
+
