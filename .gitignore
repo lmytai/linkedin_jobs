@@ -1,5 +1,11 @@
 /.venv/
 .env
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
-/data/raw/
+/data/
+/ket_qua/
+.pytest_cache/
+.ruff_cache/
+/.vscode/
+/.idea/
