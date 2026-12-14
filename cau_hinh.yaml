@@ -37,3 +37,21 @@ nap:
       - company_size
 
   dau_ra: data/interim/linkedin_jobs.csv
+
+
+lam_sach:
+  nam: 2024
+  gio_moi_nam: 2080
+  cot_doi_chieu: [company_id, title, location]
+  cap_khong_ro: Not specified
+  cap_bac: [Internship, Entry level, Associate, Mid-Senior level, Director, Executive]
+  ky_luong: [YEARLY, MONTHLY, BIWEEKLY, WEEKLY, HOURLY]
+  tien_te: USD
+  ky_nam: YEARLY
+  ky_gio: HOURLY
+  sua_sang_gio:
+    - [3894904665, 14.50, 15.25]
+    - [3901357533, 15.00, 15.00]
+  bo_luong_sai:
+    - [3891257272, 1, 1]
+  dau_ra: data/processed/linkedin_jobs_clean.csv
