@@ -44,4 +44,47 @@ class PhanTichLinkedIn:
         if isinstance(n, bool) or not isinstance(n, Integral) or n < 1:
             raise DuLieuKhongHopLeError("Ngưỡng số tin phải là số nguyên dương")
 
-    
+    @staticmethod
+    def _lay_ten_nganh(gia_tri: str | list[dict] | None) -> list[str]:
+        """
+        Trích xuất danh sách tên ngành từ dữ liệu industries.
+
+        Tham số:
+            gia_tri: Chuỗi JSON, danh sách các dictionary chứa industry_name hoặc giá trị thiếu.
+
+        Trả về:
+            list[str]: Danh sách tên ngành không trùng lặp, đã loại bỏ khoảng trắng ở hai đầu.
+            Trả về danh sách rỗng nếu dữ liệu thiếu hoặc rỗng.
+
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi JSON sai cú pháp,
+            dữ liệu không phải danh sách hoặc phần tử
+            trong danh sách không phải dictionary.
+        """
+        if isinstance(gia_tri, str):
+            if not gia_tri.strip():
+                return []
+            try:
+                gia_tri = json.loads(gia_tri)
+            except json.JSONDecodeError as loi:
+                raise DuLieuKhongHopLeError("Cột industries chứa JSON sai cú pháp.") from loi
+        if not isinstance(gia_tri, list):
+            if pd.api.types.is_scalar(gia_tri) and pd.isna(gia_tri):
+                return []
+            raise DuLieuKhongHopLeError("industries phải là danh sách JSON")
+        ten = []
+        for muc in gia_tri:
+            if not isinstance(muc, dict):
+                raise DuLieuKhongHopLeError("Mỗi ngành phải là một đối tượng JSON")
+            nganh = muc.get(NGANH)
+            if isinstance(nganh, str) and nganh.strip():
+                ten.append(nganh.strip())
+
+        ten_khong_trung = []
+        set_ten_khong_trung = set()
+        for nganh in ten:
+            if nganh not in set_ten_khong_trung:
+                ten_khong_trung.append(nganh)
+                set_ten_khong_trung.add(nganh)
+
+        return ten_khong_trung
