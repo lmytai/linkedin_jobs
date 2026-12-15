@@ -44,11 +44,11 @@ class NguonDuLieu(ABC):
 
 def _kiem_tra_bang(df: pd.DataFrame, cot: Iterable[str], ten: str = "Bảng đầu vào") -> None:
     """Báo cùng lúc tất cả cột còn thiếu, trước khi truy cập dữ liệu."""
-    thieu = sorted(set(cot).difference(df.columns)) # dùng sắp xếp cột trong 1 set với .difference giữ những cột trong "cot" mà df.columns chưa có
+    thieu = sorted(set(cot).difference(df.columns))
     if thieu:
-        raise DuLieuKhongHopLeError(f"{ten} | Thiếu cột bắt buộc: {', '.join(thieu)}")     # dùng để xác định xem cột nào bị thiểu ở them
-    if df.empty:    # Xác định cột đó nó có rỗng không
+        raise DuLieuKhongHopLeError(f"{ten} | Thiếu cột bắt buộc: {', '.join(thieu)}")
+    if df.empty:
         raise DuLieuKhongHopLeError(f"{ten} rỗng.")
-    if not df.columns.is_unique:    # .columns liệt kê những cột trong df , và . is_uniqe là xác định coi các cột nó có duy nhất không
+    if not df.columns.is_unique:   
         raise DuLieuKhongHopLeError(f"{ten} có tên cột trùng nhau.")
 
