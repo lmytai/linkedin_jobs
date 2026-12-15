@@ -143,4 +143,52 @@ class PhanTichLinkedIn:
                     pho_bien.set_index("company_id").company_size
                 ).fillna(tin["company_size"])
         return tin
+
+    @staticmethod
+    def _tach_nganh(tin: pd.DataFrame) -> pd.DataFrame:
+        """
+        Tách danh sách ngành nghề của mỗi tin tuyển dụng thành các dòng riêng.
+
+        Tham số:
+            tin (pd.DataFrame): Bảng dữ liệu tin tuyển dụng chứa cột industries.
+
+        Trả về:
+            pd.DataFrame: Bảng dữ liệu sau khi tách ngành, mỗi dòng tương ứng với một ngành của tin tuyển dụng.
+
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi thiếu cột industries
+            hoặc dữ liệu ngành có cấu trúc không hợp lệ.
+        """
+        _kiem_tra_bang(tin, ["industries"])
+        nhanh = tin.assign(industry_name=tin["industries"].map(PhanTichLinkedIn._lay_ten_nganh))
+        return nhanh.explode(NGANH).dropna(subset=[NGANH]).reset_index(drop=True)
+
+    @staticmethod
+    def _tong_hop(tin: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """
+        Tổng hợp số tin và thông tin lương theo các cột nhóm.
+
+        Tham số:
+            tin (pd.DataFrame): Bảng dữ liệu tin tuyển dụng chứa job_id, _luong và _co_muc.
+            theo (list[str]): Danh sách tên các cột dùng để gom nhóm dữ liệu.
+
+        Trả về:
+            pd.DataFrame: Bảng thống kê theo từng nhóm, gồm:
+                - so_tin: Tổng số tin tuyển dụng.
+                - so_tin_co_luong: Số tin có lương hợp lệ.
+                - luong_trung_vi_usd_nam: Lương trung vị.
+                - so_tin_co_thong_tin_luong: Số tin có thông tin lương.
+                - ty_le_co_luong: Tỷ lệ tin có lương hợp lệ.
+                - do_phu: Tỷ lệ tin có thông tin lương.
+        """
+
+        bang = tin.groupby(theo, dropna=False, observed=True, as_index=False).agg(
+            so_tin=("job_id", "size"),
+            so_tin_co_luong=("_luong", "count"),
+            luong_trung_vi_usd_nam=("_luong", "median"),
+            so_tin_co_thong_tin_luong=("_co_muc", "sum"),
+        )
+        bang["ty_le_co_luong"] = bang.so_tin_co_luong / bang.so_tin
+        bang["do_phu"] = bang.so_tin_co_thong_tin_luong / bang.so_tin
+        return bang
         
