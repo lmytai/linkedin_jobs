@@ -14,15 +14,6 @@ MUC_LUONG = ["min_salary", "med_salary", "max_salary"]
 
 
 class PhanTichLinkedIn:
-    """Tổng hợp số tin, độ phủ và lương theo cùng bộ quy tắc.
-
-    Tham số:
-        cau_hinh: cấu hình đã kiểm tra, mặc định đọc YAML dự án.
-    Trả về:
-        Bộ phân tích dùng chung cho bước xuất bảng và vẽ.
-    Ngoại lệ:
-        DuLieuKhongHopLeError nếu cấu hình mặc định không hợp lệ.
-    """
     def __init__(self, cau_hinh: CauHinh | None = None):
         """
         Khởi tạo đối tượng phân tích với cấu hình của dự án.
@@ -38,3 +29,19 @@ class PhanTichLinkedIn:
             self.cau_hinh = CauHinh.tu_yaml()
         else:
             self.cau_hinh = cau_hinh
+
+    @staticmethod
+    def _kiem_tra_nguong(n: int):
+        """
+        Kiểm tra ngưỡng số tin có lương tối thiểu trong phân tích.
+
+        Tham số:
+            n (int): Ngưỡng số tin có lương tối thiểu, phải là số nguyên dương và không phải kiểu bool.
+
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Nếu n không phải số nguyên dương hoặc là giá trị bool.
+        """
+        if isinstance(n, bool) or not isinstance(n, Integral) or n < 1:
+            raise DuLieuKhongHopLeError("Ngưỡng số tin phải là số nguyên dương")
+
+    
