@@ -90,6 +90,18 @@ class PhanTichLinkedIn:
         return ten_khong_trung
 
     def _chuan_bi(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Chuẩn bị bảng tin tuyển dụng để tính thống kê.
+
+        Tham số:
+            df: bảng tin tuyển dụng đã làm sạch.
+        Trả về:
+            Bản sao của bảng có cột lương dùng để tính thống kê và cột
+            đánh dấu tin có thông tin lương.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi bảng rỗng, thiếu cột bắt buộc,
+            có tên cột trùng hoặc có job_id bị thiếu hay trùng.
+        """
         muc = self.cau_hinh["phan_tich"] 
         sach = self.cau_hinh["lam_sach"] 
         _kiem_tra_bang(df, ["job_id"])
