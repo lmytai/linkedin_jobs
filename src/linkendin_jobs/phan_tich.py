@@ -203,4 +203,99 @@ class PhanTichLinkedIn:
         bang["ty_le_co_luong"] = bang.so_tin_co_luong / bang.so_tin
         bang["do_phu"] = bang.so_tin_co_thong_tin_luong / bang.so_tin
         return bang
+
+    
+    @staticmethod
+    def _quy_mo(tin, nguong, cap_so_sanh):
+        """
+        Thống kê tin tuyển dụng, công ty và lương theo quy mô.
+    
+        Tham số:
+            tin: bảng tin đã chuẩn bị để phân tích.
+            nguong: số tin có lương tối thiểu của mỗi nhóm trong bảng lương.
+            cap_so_sanh: các cấp kinh nghiệm cần so sánh lương.
+        Trả về:
+            Bảng số tin và số công ty theo quy mô, và bảng lương trung vị
+            theo quy mô và cấp kinh nghiệm cho các nhóm đạt ngưỡng.
+        Ngoại lệ:
+            KeyError nếu thiếu cột cần dùng.
+        """
+        
+        co_ma = tin.dropna(subset=["company_size", "company_id"])
+        bang = co_ma.groupby("company_size").agg(
+            so_tin=("job_id", "size"), so_cong_ty=("company_id", "nunique")
+        )
+        bang["ty_trong_tin"] = bang.so_tin / bang.so_tin.sum()
+        bang["ty_trong_cong_ty"] = bang.so_cong_ty / bang.so_cong_ty.sum()
+        bang["tin_moi_cong_ty"] = bang.so_tin / bang.so_cong_ty
+        mau = co_ma.loc[co_ma[CAP].isin(cap_so_sanh)].dropna(subset=["_luong"])
+        luong = mau.groupby(["company_size", CAP]).agg(
+            so_tin_co_luong=("job_id", "size"),
+            so_cong_ty=("company_id", "nunique"),
+            luong_trung_vi_usd_nam=("_luong", "median"),
+        ).reset_index()
+        return bang, luong.loc[luong["so_tin_co_luong"].ge(nguong)].reset_index(drop=True)
+
+    
+    @staticmethod
+    def _so_sanh(bang_quy_mo: pd.DataFrame, nguong_co_luong: int) -> pd.DataFrame:
+        """
+        Thống kê tin tuyển dụng, công ty và lương theo quy mô.
+        
+        Tham số:
+            tin: bảng tin đã chuẩn bị để phân tích.
+            nguong: số tin có lương tối thiểu của mỗi nhóm trong bảng lương.
+            cap_so_sanh: các cấp kinh nghiệm cần so sánh lương.
+        Trả về:
+            Bảng số tin và số công ty theo quy mô, và bảng lương trung vị
+            theo quy mô và cấp kinh nghiệm cho các nhóm đạt ngưỡng.
+        Ngoại lệ:
+            KeyError nếu thiếu cột cần dùng.
+        """
+        cot_nhom = [NGANH, CAP]
+        dat_nguong = bang_quy_mo.loc[
+            bang_quy_mo["company_size"].notna()
+            & bang_quy_mo["so_tin_co_luong"].ge(nguong_co_luong)
+        ]
+
+        cac_so_sanh = []
+        for (nganh, kinh_nghiem), nhom in dat_nguong.groupby(cot_nhom):
+            if len(nhom) < 2:
+                continue
+
+            da_xep = nhom.sort_values(["luong_trung_vi_usd_nam", "company_size"])
+            thap = da_xep.iloc[0]
+            cao = da_xep.iloc[-1]
+            trung_vi_thap = thap["luong_trung_vi_usd_nam"]
+            trung_vi_cao = cao["luong_trung_vi_usd_nam"]
+
+            cac_so_sanh.append(
+                {
+                    "industry_name": nganh,
+                    "formatted_experience_level": kinh_nghiem,
+                    "so_ma_quy_mo_dat_nguong": len(nhom),
+                    "ma_quy_mo_trung_vi_thap": thap["company_size"],
+                    "so_tin_co_luong_nhom_thap": thap["so_tin_co_luong"],
+                    "trung_vi_thap_usd_nam": trung_vi_thap,
+                    "ma_quy_mo_trung_vi_cao": cao["company_size"],
+                    "so_tin_co_luong_nhom_cao": cao["so_tin_co_luong"],
+                    "trung_vi_cao_usd_nam": trung_vi_cao,
+                    "chenh_lech_usd_nam": trung_vi_cao - trung_vi_thap,
+                }
+            )
+
+        return pd.DataFrame(
+            cac_so_sanh,
+            columns=[
+                *cot_nhom,
+                "so_ma_quy_mo_dat_nguong",
+                "ma_quy_mo_trung_vi_thap",
+                "so_tin_co_luong_nhom_thap",
+                "trung_vi_thap_usd_nam",
+                "ma_quy_mo_trung_vi_cao",
+                "so_tin_co_luong_nhom_cao",
+                "trung_vi_cao_usd_nam",
+                "chenh_lech_usd_nam",
+            ],
+        )
         
