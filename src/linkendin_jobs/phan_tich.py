@@ -88,3 +88,59 @@ class PhanTichLinkedIn:
                 set_ten_khong_trung.add(nganh)
 
         return ten_khong_trung
+
+    def _chuan_bi(self, df: pd.DataFrame) -> pd.DataFrame:
+        muc = self.cau_hinh["phan_tich"] 
+        sach = self.cau_hinh["lam_sach"] 
+        _kiem_tra_bang(df, ["job_id"])
+        if "normalized_salary" in df:  
+            _kiem_tra_bang(df, ["currency"]) 
+        elif "annual_salary_usd" not in df: 
+            raise DuLieuKhongHopLeError("Thiếu cột bắt buộc: normalized_salary")
+        if df.job_id.isna().any() or not df.job_id.is_unique:
+            raise DuLieuKhongHopLeError("Mỗi job_id phải có đúng một dòng và không được thiếu")
+
+        tin = df.reset_index(drop=True).copy() 
+        if "normalized_salary" in tin: 
+            luong = pd.to_numeric(tin["normalized_salary"], errors="coerce").astype(float)
+            usd = tin["currency"].astype("string").str.strip().str.upper().eq(sach["tien_te"])
+            tin["_luong"] = luong.where(
+                usd & luong.between(muc["luong_min"], muc["luong_max"])
+            )
+        else:
+            luong = pd.to_numeric(tin["annual_salary_usd"], errors="coerce").astype(float)
+            tin["_luong"] = luong.where(np.isfinite(luong) & luong.gt(0))
+        cot = tin.columns.intersection(MUC_LUONG) 
+        if len(cot):
+            muc_luong = tin[cot].apply(pd.to_numeric, errors="coerce") 
+            tin["_co_muc"] = np.isfinite(muc_luong).any(axis=1)
+        else:
+            tin["_co_muc"] = np.isfinite(luong)
+        if CAP in tin:
+            tin[CAP] = (
+                tin[CAP]
+                .astype("string")
+                .str.strip()
+                .replace("", sach["cap_khong_ro"])
+                .fillna(sach["cap_khong_ro"])
+            )
+            tin["_cap_gop"] = tin[CAP].replace(
+                dict.fromkeys(muc["cap_quan_ly"], muc["nhan_quan_ly"])
+            )
+        if "company_size" in tin:
+            tin["company_size"] = pd.to_numeric(tin.company_size, errors="coerce")
+            if "company_id" in tin and tin.company_id.notna().any():
+                dem = (
+                    tin.groupby(["company_id", "company_size"])
+                    .size()
+                    .rename("n")
+                    .reset_index()
+                )
+                pho_bien = dem.sort_values(
+                    ["n", "company_size"], ascending=[False, True]
+                ).drop_duplicates("company_id")
+                tin["company_size"] = tin.company_id.map(
+                    pho_bien.set_index("company_id").company_size
+                ).fillna(tin["company_size"])
+        return tin
+        
