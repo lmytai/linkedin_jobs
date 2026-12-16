@@ -361,3 +361,37 @@ class PhanTichLinkedIn:
             ket_qua["trung_vi_toan_mau_usd_nam"] = float(tin["_luong"].median())
         return ket_qua
 
+    @staticmethod
+    def _theo_nganh(
+        nganh: pd.DataFrame, n: int,
+        so_nhom: int, muc: dict
+    ) -> dict[str, pd.DataFrame]:
+        """
+        Thống kê và xếp hạng các ngành theo số tin tuyển dụng và lương.
+
+        Tham số:
+            nganh (pd.DataFrame): Bảng tin tuyển dụng đã tách ngành.
+            n (int): Số tin có lương tối thiểu để được phân tích lương.
+            so_nhom (int): Số ngành đứng đầu cần lấy.
+            muc (dict): Cấu hình phân tích, chứa cấp kinh nghiệm
+                đầu vào trong khóa cap_dau_vao.
+
+        Trả về:
+            dict[str, pd.DataFrame]: Dictionary gồm 3 bảng:
+                - top_nganh: Các ngành có nhiều tin tuyển dụng nhất.
+                - nganh_du_mau: Các ngành có đủ số tin có lương.
+                - top_entry: Các ngành có lương trung vị cao nhất
+                  ở cấp kinh nghiệm entry.
+        """
+        tong = PhanTichLinkedIn._tong_hop(nganh, [NGANH]).sort_values("so_tin", ascending=False, kind="stable")
+        top = tong.head(so_nhom).copy()
+        top.loc[top["so_tin_co_luong"] < n, LUONG] = np.nan
+        du = tong.loc[tong["so_tin_co_luong"] >= n].copy()
+        tin_dau_vao = nganh[nganh[CAP] == muc["cap_dau_vao"]]
+        dau_vao = PhanTichLinkedIn._tong_hop(tin_dau_vao, [NGANH])
+        dau_vao = dau_vao[dau_vao["so_tin_co_luong"] >= n].sort_values([LUONG, "so_tin"], ascending=False)
+        return {
+            "top_nganh": top,
+            "nganh_du_mau": du,
+            "top_entry": dau_vao.head(so_nhom),
+        }
