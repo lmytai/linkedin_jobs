@@ -479,3 +479,43 @@ class PhanTichLinkedIn:
             "do_phu_quy_mo_cap": ty_le,
             "so_mau_do_phu": dem_phu,
         }
+
+    def _tong_hop_chinh(self, tin: pd.DataFrame, nganh: pd.DataFrame, nguong: int) -> dict:
+        """
+            Tổng hợp các bảng thống kê và kết quả so sánh lương chính.
+
+            Tham số:
+                tin (pd.DataFrame): Bảng dữ liệu tin tuyển dụng.
+                nganh (pd.DataFrame): Bảng dữ liệu tin tuyển dụng đã tách theo ngành.
+                nguong (int): Số tin có lương tối thiểu để một nhóm quy mô được tham gia so sánh.
+
+            Trả về:
+                dict: Dictionary gồm 4 thành phần:
+                    - nganh_kinh_nghiem: Bảng thống kê theo ngành và cấp kinh nghiệm.
+                    - theo_quy_mo: Bảng thống kê theo ngành, cấp kinh nghiệm và quy mô công ty.
+                    - so_sanh_quy_mo: Bảng so sánh lương trung vị giữa các nhóm quy mô công ty.
+                    - ket_qua: Các chỉ số thống kê tổng hợp và kết quả đối chiếu theo những ngưỡng khác nhau.
+
+            Ngoại lệ:
+                DuLieuKhongHopLeError: Khi dữ liệu đầu vào không đúng yêu cầu.
+        """
+        _kiem_tra_bang(tin, [CAP, "company_size"])
+        nhom = self._tong_hop(nganh, [NGANH, CAP])
+        quy_mo = self._tong_hop(nganh, [NGANH, CAP, "company_size"])
+        so_sanh = self._so_sanh(quy_mo, nguong)
+        ket_qua = self._tom_tat(tin, nganh, nhom, so_sanh, nguong)
+        ket_qua["nguong_co_luong"] = int(nguong)
+        for moc in self.cau_hinh["phan_tich"]["nguong_doi_chieu"]:
+            doi_chieu = so_sanh if moc == nguong else self._so_sanh(quy_mo, moc)
+            ket_qua[f"so_cap_nguong_{moc}"] = len(doi_chieu)
+            if not doi_chieu.empty:
+                cao = doi_chieu.loc[doi_chieu["chenh_lech_usd_nam"].idxmax()]
+                ket_qua[f"chenh_lech_max_nguong_{moc}_usd_nam"] = float(cao["chenh_lech_usd_nam"])
+                ket_qua[f"nganh_nguong_{moc}"] = str(cao[NGANH])
+                ket_qua[f"cap_nguong_{moc}"] = str(cao[CAP])
+        return {
+            "nganh_kinh_nghiem": nhom,
+            "theo_quy_mo": quy_mo,
+            "so_sanh_quy_mo": so_sanh,
+            "ket_qua": ket_qua,
+        }
