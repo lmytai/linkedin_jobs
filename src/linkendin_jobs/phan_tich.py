@@ -519,3 +519,31 @@ class PhanTichLinkedIn:
             "so_sanh_quy_mo": so_sanh,
             "ket_qua": ket_qua,
         }
+
+    def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tổng hợp tin và lương theo nhóm.
+    
+        Tham số:
+            df: bảng sạch với mã tin duy nhất.
+            theo: các trường dùng để nhóm.
+        Trả về:
+            Số tin, độ phủ và trung vị của mỗi nhóm.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi thiếu cột nhóm hoặc mã tin không hợp lệ.
+        """
+        return PhanTichLinkedIn().tong_hop(df, theo)
+    
+    
+    def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+        """Tóm tắt kết quả theo cấu hình dự án.
+    
+        Tham số:
+            df: bảng tin sạch.
+        Trả về:
+            Các giá trị đơn cho mục ket_qua.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi ngưỡng hoặc mã tin không hợp lệ.
+        """
+        pt = PhanTichLinkedIn()
+        nguong_co_luong = pt.cau_hinh["phan_tich"]["nguong_co_luong"]
+        return pt.tra_loi_cau_hoi(df, nguong_co_luong)
