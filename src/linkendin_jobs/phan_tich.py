@@ -547,3 +547,85 @@ class PhanTichLinkedIn:
         pt = PhanTichLinkedIn()
         nguong_co_luong = pt.cau_hinh["phan_tich"]["nguong_co_luong"]
         return pt.tra_loi_cau_hoi(df, nguong_co_luong)
+
+    def lap_bang(self, df: pd.DataFrame, n: int | None = None) -> dict:
+        """
+        Tạo các bảng thống kê và kết quả phân tích tin tuyển dụng.
+    
+        Tham số:
+            df (pd.DataFrame): Bảng dữ liệu tin tuyển dụng đã làm sạch.
+            n (int | None): Ngưỡng số tin có lương tối thiểu.
+                Nếu là None, lấy ngưỡng từ cấu hình.
+    
+        Trả về:
+            dict[str, object]: Dictionary chứa các bảng thống kê
+                theo ngành, cấp kinh nghiệm, quy mô công ty,
+                kết quả so sánh lương và các tham số phân tích.
+                Các bảng được sử dụng để xuất CSV, JSON và biểu đồ.
+    
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi dữ liệu không đúng lược đồ hoặc ngưỡng số tin không hợp lệ.
+        """
+        muc = self.cau_hinh["phan_tich"]
+        if n is None:
+            n = muc["nguong_co_luong"]
+        self._kiem_tra_nguong(n)
+        so_nhom = self.cau_hinh["bieu_do"]["so_nhom"]
+        cap_bac = self.cau_hinh["lam_sach"]["cap_bac"]
+        cap_gop = [*muc["cap_so_sanh"], muc["nhan_quan_ly"]]
+        _kiem_tra_bang(df, [CAP, "company_size", "industries"])
+        if "company_id" not in df:
+            df = df.assign(company_id=None)
+        tin = self._chuan_bi(df)
+        nganh = self._tach_nganh(tin)
+        xep_hang = self._theo_nganh(nganh, n, so_nhom, muc)
+        top = xep_hang["top_nganh"]
+        quy_mo, luong_quy_mo = self._quy_mo(tin, n, muc["cap_so_sanh"])
+        return {
+            **self._tong_hop_chinh(tin, nganh, n),
+            **xep_hang,
+            **self._theo_cap(tin, nganh, top, n, cap_bac),
+            **self._bang_cheo(tin, nganh, top, quy_mo, n, cap_gop),
+            "cap_bac": cap_bac,
+            "tham_so": muc,
+            "nguong": n,
+            "quy_mo": quy_mo,
+            "luong_quy_mo": luong_quy_mo,
+        }
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """
+    Tổng hợp số tin tuyển dụng và thông tin lương theo nhóm.
+
+    Tham số:
+        df (pd.DataFrame): Bảng dữ liệu tin tuyển dụng đã làm sạch.
+        theo (list[str]): Danh sách các cột dùng để nhóm dữ liệu.
+
+    Trả về:
+        pd.DataFrame: Bảng thống kê gồm số tin tuyển dụng, số tin có lương, lương trung vị và độ phủ thông tin lương.
+
+    Ngoại lệ:
+        DuLieuKhongHopLeError: Khi thiếu cột bắt buộc, cột nhóm không hợp lệ hoặc mã tin không hợp lệ.
+    """
+    return PhanTichLinkedIn().tong_hop(df, theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """
+    Tóm tắt kết quả phân tích tuyển dụng.
+
+    Tham số:
+        df (pd.DataFrame): Bảng dữ liệu tin tuyển dụng đã làm sạch.
+
+    Trả về:
+        dict[str, object]: Dictionary chứa các chỉ số tổng hợp
+            về số tin, thông tin lương, ngành nghề, cấp kinh nghiệm
+            và kết quả so sánh lương giữa các quy mô công ty.
+
+    Ngoại lệ:
+        DuLieuKhongHopLeError: Khi dữ liệu đầu vào hoặc ngưỡng số tin có lương không hợp lệ.
+    """
+    pt = PhanTichLinkedIn()
+    nguong_co_luong = pt.cau_hinh["phan_tich"]["nguong_co_luong"]
+    return pt.tra_loi_cau_hoi(df, nguong_co_luong)
