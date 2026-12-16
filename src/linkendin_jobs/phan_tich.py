@@ -298,4 +298,66 @@ class PhanTichLinkedIn:
                 "chenh_lech_usd_nam",
             ],
         )
-        
+
+    @staticmethod
+    def _tom_tat(
+        tin: pd.DataFrame, nganh: pd.DataFrame, bang_nhom: pd.DataFrame,
+        bang_so_sanh: pd.DataFrame, nguong_co_luong: int
+    ) -> dict[str, object]:
+        """
+        Tổng hợp các chỉ số thống kê và kết quả so sánh lương tuyển dụng.
+
+        Tham số:
+            tin (pd.DataFrame): Dữ liệu tin tuyển dụng
+            nganh (pd.DataFrame): Dữ liệu tin tuyển dụng theo ngành
+            bang_nhom (pd.DataFrame): Bảng thống kê theo ngành và cấp kinh nghiệm,
+                gồm số tin, tỷ lệ có lương và lương trung vị.
+            bang_so_sanh (pd.DataFrame): Bảng kết quả so sánh lương
+                trung vị giữa các nhóm quy mô công ty.
+            nguong_co_luong (int): Số tin có lương tối thiểu để
+                kết quả trung vị được đưa vào báo cáo.
+
+        Trả về:
+            dict[str, object]: Dict chứa số lượng tin, tỷ lệ có thông tin lương,
+            ngành và nhóm có nhiều tin nhất, chênh lệch lương giữa các quy mô
+            công ty và lương trung vị (USD/năm).
+        """
+        cot_nhom = [NGANH, CAP]
+        ket_qua = {
+            "so_tin_toan_mau": len(tin),
+            "so_tin_co_thong_tin_luong": int(tin["_co_muc"].sum()),
+            "so_tin_co_luong_toan_mau": int(tin["_luong"].count()),
+            "so_cap_nganh_kinh_nghiem_so_sanh_duoc": len(bang_so_sanh)
+        }
+
+        if not bang_nhom.empty:
+            nhieu_tin = bang_nhom.sort_values(["so_tin", *cot_nhom], ascending=[False, True, True]).iloc[0]
+
+            dau = nganh.groupby(NGANH).size().sort_values(ascending=False, kind="stable")
+            ket_qua["nganh_nhieu_tin_nhat"] = str(dau.index[0])
+            ket_qua["so_tin_nganh_nhieu_nhat"] = int(dau.iloc[0])
+            ket_qua["nganh_cua_nhom_nhieu_tin_nhat"] = str(nhieu_tin[NGANH])
+            ket_qua["kinh_nghiem_nhom_nhieu_tin_nhat"] = str(nhieu_tin[CAP]) 
+            ket_qua["so_tin_nhom_nhieu_tin_nhat"] = int(nhieu_tin["so_tin"])
+            ket_qua["so_tin_co_luong_nhom_nhieu_tin_nhat"] = int(nhieu_tin["so_tin_co_luong"])
+            ket_qua["ty_le_co_luong_nhom_nhieu_tin_nhat"] = float(nhieu_tin["ty_le_co_luong"])
+            trung_vi = nhieu_tin[LUONG]
+            ket_qua["trung_vi_luong_nhom_nhieu_tin_nhat_usd_nam"] = float(trung_vi) if nhieu_tin["so_tin_co_luong"] >= nguong_co_luong else "Không đủ mẫu"
+
+        if not bang_so_sanh.empty:
+            chenh_lech_lon_nhat = bang_so_sanh.sort_values(["chenh_lech_usd_nam", *cot_nhom], ascending=[False, True, True]).iloc[0]
+
+            for cot in ("ma_quy_mo_trung_vi_thap", "ma_quy_mo_trung_vi_cao", "so_tin_co_luong_nhom_thap", "so_tin_co_luong_nhom_cao"):
+                ket_qua[cot] = int(chenh_lech_lon_nhat[cot])
+            for cot in ("trung_vi_thap_usd_nam", "trung_vi_cao_usd_nam"):
+                ket_qua[cot] = float(chenh_lech_lon_nhat[cot])
+            ket_qua["nganh_chenh_lech_lon_nhat"] = chenh_lech_lon_nhat[NGANH] 
+            ket_qua["kinh_nghiem_chenh_lech_lon_nhat"] = chenh_lech_lon_nhat[CAP] 
+            ket_qua["chenh_lech_quy_mo_lon_nhat_usd_nam"] = float(chenh_lech_lon_nhat["chenh_lech_usd_nam"])
+
+        if len(tin):
+            ket_qua["ty_le_co_thong_tin_luong"] = float(tin["_co_muc"].mean())
+        if tin["_luong"].count() >= nguong_co_luong:
+            ket_qua["trung_vi_toan_mau_usd_nam"] = float(tin["_luong"].median())
+        return ket_qua
+
