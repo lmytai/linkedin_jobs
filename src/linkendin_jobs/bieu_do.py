@@ -42,11 +42,11 @@ class BieuDo(ABC):
             KeyError: Khi dict thiếu khóa dữ liệu cần thiết cho việc vẽ biểu đồ.
         """
         
-    def _so(gia_tri: float) -> str:
-        """Định dạng số với 0 chữ số thập phân và dấu chấm ngăn cách hàng nghìn."""
-        return f"{gia_tri:,.0f}".replace(",", ".")
+def _so(gia_tri: float) -> str:
+    """Định dạng số với 0 chữ số thập phân và dấu chấm ngăn cách hàng nghìn."""
+    return f"{gia_tri:,.0f}".replace(",", ".")
     
     
-    def _ty_le(gia_tri: float) -> str:
-        """Đổi tỷ lệ sang phần trăm với một chữ số thập phân và dấu phẩy."""
-        return f"{gia_tri:.1%}".replace(".", ",")
+def _ty_le(gia_tri: float) -> str:
+    """Đổi tỷ lệ sang phần trăm với một chữ số thập phân và dấu phẩy."""
+    return f"{gia_tri:.1%}".replace(".", ",")
