@@ -1,0 +1,3 @@
+job_id,company_id,company_name,title,location,industries,listed_time,formatted_experience_level,currency,pay_period,min_salary,med_salary,max_salary,normalized_salary
+3894904665,12,A,Analyst,NY,[],1712345000000,,USD,YEARLY,14.5,,15.25,14.875
+3894904665,12,A,Analyst,NY,[],1712345000000,,USD,YEARLY,14.5,,15.25,14.875
