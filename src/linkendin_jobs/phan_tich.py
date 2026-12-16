@@ -395,3 +395,43 @@ class PhanTichLinkedIn:
             "nganh_du_mau": du,
             "top_entry": dau_vao.head(so_nhom),
         }
+        
+    @staticmethod
+    def _theo_cap(tin, nganh, top, n, cap_bac):
+        """
+        Thống kê cơ cấu kinh nghiệm và lương theo cấp.
+    
+        Tham số:
+            tin: bảng tin đã chuẩn bị để phân tích.
+            nganh: bảng tin đã tách theo ngành.
+            top: bảng các ngành được chọn để tính cơ cấu.
+            n: số tin có lương hợp lệ tối thiểu để hiển thị trung vị
+                và giữ dữ liệu lương của một cấp.
+            cap_bac: danh sách cấp kinh nghiệm theo thứ tự hiển thị.
+        Trả về:
+            Cơ cấu kinh nghiệm theo ngành và toàn mẫu, bảng thống kê
+            theo cấp và dữ liệu lương dùng để vẽ phân bố.
+        Ngoại lệ:
+            KeyError nếu bảng thiếu cột cần dùng.
+        """
+        cap = tin.loc[tin[CAP].isin(cap_bac)]
+        luong = cap.dropna(subset=["_luong"])
+        co_cau = pd.crosstab(nganh[NGANH], nganh[CAP]).reindex(top[NGANH])
+        co_cau = co_cau.reindex(columns=sorted(set(tin[CAP]) | set(cap_bac)), fill_value=0)
+        co_cau.loc["Toàn mẫu"] = (
+            tin[CAP].value_counts().reindex(co_cau.columns, fill_value=0)
+        )
+        co_cau = co_cau.div(co_cau.sum(axis=1), axis=0)
+        co_cau = co_cau[cap_bac + [c for c in co_cau if c not in cap_bac]]
+        theo_cap = PhanTichLinkedIn._tong_hop(tin, [CAP]).set_index(CAP)
+        theo_cap = theo_cap.reindex(co_cau.columns.intersection(theo_cap.index))
+        theo_cap.loc[theo_cap.so_tin_co_luong < n, LUONG] = np.nan
+        return {
+            "co_cau": co_cau,
+            "theo_cap": theo_cap,
+            "luong_theo_cap": luong.loc[
+                luong[CAP].isin(theo_cap.index[theo_cap.so_tin_co_luong >= n]),
+                ["job_id", CAP, "_luong"],
+            ].rename(columns={"_luong": "normalized_salary"}),
+        }
+        
