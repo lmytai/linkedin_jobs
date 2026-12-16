@@ -7,7 +7,27 @@ BANG = (
     "nganh_kinh_nghiem", "quy_mo", "so_sanh_quy_mo", "top_nganh",
     "top_entry", "luong_quy_mo", "doanh_nghiep", "kinh_nghiem",)
 class CauHinh:
+    """Giải quyết đường dẫn theo gốc dự án và kiểm tra quy tắc từ YAML.
+    Tham số:
+        du_lieu: dự liệu đọc từ cấu hình yaml.
+        duong_dan: tệp YAML đã đọc.
+        goc_repo: thư mục chứa chay.py.
+    Trả về:
+        Cấu hình cho các giai đoạn xử lý.
+    Ngoại lệ:
+        DuLieuKhongHopLeError khi giá trị hoặc đường dẫn không hợp lệ.
+    """
     def __init__(self, du_lieu: dict[str, Any], duong_dan: Path, goc_repo: Path) -> None:
+         """Lưu cấu hình và kiểm tra các giá trị, danh mục và đường dẫn trước khi dùng trong dự án.
+        Tham số:
+            du_lieu: Từ điển chứa các mục cấu hình.
+            duong_dan: Đường dẫn của tệp cấu hình, dùng để ghi tên tệp khi báo lỗi.
+            goc_repo: Thư mục gốc dùng để ghép các đường dẫn tương đối.
+        Trả về:
+            None.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi cấu hình thiếu mục hoặc vi phạm quy tắc kiểm tra.
+        """
         self._du_lieu = du_lieu
         self._duong_dan = duong_dan
         self._goc_repo = goc_repo
@@ -18,6 +38,18 @@ class CauHinh:
             raise DuLieuKhongHopLeError(f"{duong_dan.name}: {loi}") from loi
     @classmethod
     def tu_yaml(cls, duong_dan: str | Path = "cau_hinh.yaml") -> "CauHinh":
+        """Đọc tệp YAML và tạo đối tượng CauHinh đã qua kiểm tra.
+        Tham số:
+            duong_dan: Đường dẫn tới tệp YAML. Đường dẫn tương đối được tính từ gốc
+                dự án; mặc định là cau_hinh.yaml.
+        Trả về:
+            Đối tượng CauHinh chứa dữ liệu đọc từ tệp.
+        Ngoại lệ:
+            OSError khi không mở hoặc đọc được tệp.
+            UnicodeDecodeError khi nội dung không giải mã được bằng UTF-8.
+            DuLieuKhongHopLeError khi cú pháp YAML sai, nội dung cấp ngoài cùng không
+                phải từ điển hoặc cấu hình không hợp lệ.
+        """
         goc = Path(__file__).resolve().parents[2]
         tep = goc / duong_dan
         try:
@@ -29,15 +61,48 @@ class CauHinh:
         return cls(du_lieu, tep, goc)
     @property
     def goc_repo(self) -> Path:
+        """Lấy thư mục gốc dùng để xác định vị trí các tệp trong dự án.
+        Tham số:
+            Không có.
+        Trả về:
+            Đối tượng Path đã được truyền vào qua tham số goc_repo khi khởi tạo.
+        Ngoại lệ:
+            Không có.
+        """
         return self._goc_repo
     def __getitem__(self, khoa: str) -> Any:
+        """Lấy một mục cấu hình bằng cú pháp cau_hinh[khoa].
+        Tham số:
+            khoa: Tên khóa ở cấp ngoài cùng, ví dụ 'nap' hoặc 'lam_sach'.
+        Trả về:
+            Giá trị tương ứng với khóa trong từ điển cấu hình.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi khóa không tồn tại.
+        """
         if khoa not in self._du_lieu:
             raise DuLieuKhongHopLeError(f"Thiếu khóa cấu hình '{khoa}'")
         return self._du_lieu[khoa]
     def __repr__(self) -> str:
+        """Tạo chuỗi biểu diễn đối tượng kèm tên tệp cấu hình.
+        Tham số:
+            Không có.
+        Trả về:
+            Chuỗi có dạng CauHinh(tep='cau_hinh.yaml').
+        Ngoại lệ:
+            Không có.
+        """
         return f"CauHinh(tep={self._duong_dan.name!r})"
 
     def _kiem_tra_gia_tri(self) -> None:
+        """Kiểm tra các tham số số, tên nhóm, câu hỏi phân tích và danh mục.
+        Tham số:
+            Không có. Phương thức dùng dữ liệu đã lưu trong đối tượng.
+        Trả về:
+            None.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi giá trị vi phạm quy tắc cấu hình.
+            KeyError khi thiếu khóa con bắt buộc.
+        """
         du_an = self["du_an"]
         self._kiem_tra_tham_so_so()
         if not all(isinstance(du_an[k], str) and du_an[k].strip() for k in ("nhom", "cau_hoi")):
@@ -45,6 +110,17 @@ class CauHinh:
         self._kiem_tra_danh_muc()
 
     def _kiem_tra_tham_so_so(self) -> None:
+        """Kiểm tra kiểu dữ liệu và giới hạn của các tham số số trong cấu hình.
+        Tham số:
+            Không có. Phương thức đọc các mục lam_sach, phan_tich, bieu_do và du_an.
+        Trả về:
+            None.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi tham số sai kiểu hoặc ngoài giới hạn, ngưỡng
+                đối chiếu không phải danh sách các số nguyên dương, hoặc luong_min
+                vượt luong_max.
+            KeyError khi thiếu khóa con bắt buộc.
+        """
         sach, pt, ve, du_an = self["lam_sach"], self["phan_tich"], self["bieu_do"], self["du_an"]
         for muc, khoa, nho_nhat in (
             (sach, "nam", 1), (sach, "gio_moi_nam", 1), (pt, "nguong_co_luong", 1),
@@ -65,6 +141,17 @@ class CauHinh:
             raise DuLieuKhongHopLeError("luong_min vượt luong_max.")
 
     def _kiem_tra_danh_muc(self) -> None:
+        """Kiểm tra các danh sách và đối chiếu danh mục giữa các mục cấu hình.
+        Tham số:
+            Không có. Phương thức dùng các danh mục đã lưu trong đối tượng.
+        Trả về:
+            None.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi danh sách sai dạng, có phần tử trùng không được
+                phép, cấp bậc, kỳ lương, nhãn hoặc cột đối chiếu không hợp lệ, hoặc
+                dòng sửa lương không phải danh sách ba phần tử.
+            KeyError khi thiếu khóa con bắt buộc.
+        """
         sach, pt, du_an = self["lam_sach"], self["phan_tich"], self["du_an"]
         for muc, khoa in (
             (sach, "cap_bac"), (sach, "ky_luong"), (sach, "cot_doi_chieu"),
@@ -94,7 +181,17 @@ class CauHinh:
                 if not isinstance(dong, list) or len(dong) != 3:
                     raise DuLieuKhongHopLeError(f"{khoa} cần bộ ba mã tin và hai cận lương.")
 
-    def _phan_giai(self, ten: str) -> Path:
+    def _phan_giai(self, ten: str) -> Path: #'data/raw/postings.csv' được trueyenf vào
+        """Chuyển đường dẫn tương đối trong cấu hình thành đường dẫn đầy đủ trong dự án.
+        Tham số:
+            ten: Chuỗi đường dẫn tương đối .
+        Trả về:
+            Đối tượng Path thu được sau khi ghép với gốc dự án và phân giải đường
+                dẫn.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi ten không phải chuỗi có nội dung, có gốc hoặc ổ
+                đĩa riêng, chứa thành phần '..' hoặc trỏ ra ngoài dự án.
+        """
         if not isinstance(ten, str) or not ten.strip():
             raise DuLieuKhongHopLeError("Đường dẫn phải là chuỗi không rỗng.")
         tep = Path(ten)
@@ -104,6 +201,17 @@ class CauHinh:
         return dich
 
     def _kiem_tra_duong_dan(self) -> None:
+        """Kiểm tra vị trí nguồn dữ liệu và đường dẫn dành cho các tệp đầu ra.
+        Tham số:
+            Không có. Phương thức dùng các đường dẫn đã khai báo trong cấu hình.
+        Trả về:
+            None.
+        Ngoại lệ:
+            DuLieuKhongHopLeError khi nguồn nằm ngoài thu_muc_raw, danh mục hình hoặc
+                bảng sai, tên hay đuôi tệp sai, các đầu ra trùng nhau hoặc lưu vào chổ vị
+                trí bị cấm.
+            KeyError khi thiếu khóa con bắt buộc.
+        """
         nap, ve, bang = self["nap"], self["bieu_do"], self["phan_tich"]["bang"]
         raw = self._phan_giai(nap["thu_muc_raw"])
         for ten in NGUON:
