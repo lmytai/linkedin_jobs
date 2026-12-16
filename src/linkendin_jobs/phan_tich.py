@@ -435,3 +435,47 @@ class PhanTichLinkedIn:
             ].rename(columns={"_luong": "normalized_salary"}),
         }
         
+    @staticmethod
+    def _bang_cheo(
+        tin: pd.DataFrame, nganh: pd.DataFrame, top: pd.DataFrame,
+        quy_mo: pd.DataFrame, n: int, cap_gop: list[str]
+    ) -> dict[str, pd.DataFrame]:
+        """
+        Tạo các bảng chéo thống kê lương và độ phủ thông tin lương.
+
+        Tham số:
+            tin (pd.DataFrame): Bảng tin tuyển dụng.
+            nganh (pd.DataFrame): Bảng tin đã tách theo ngành.
+            top (pd.DataFrame): Bảng các ngành đứng đầu.
+            quy_mo (pd.DataFrame): Bảng thống kê theo quy mô công ty.
+            n (int): Ngưỡng số tin tối thiểu để hiển thị kết quả.
+            cap_gop (list[str]): Danh sách các cấp kinh nghiệm
+                sau khi gộp nhóm quản lý.
+
+        Trả về:
+            dict[str, pd.DataFrame]: Dictionary gồm 4 bảng:
+                - luong_nganh_cap: Lương trung vị theo ngành và cấp.
+                - so_mau_nganh_cap: Số tin có lương theo ngành và cấp.
+                - do_phu_quy_mo_cap: Tỷ lệ có thông tin lương theo quy mô công ty và cấp kinh nghiệm.
+                - so_mau_do_phu: Tổng số tin theo quy mô công ty và cấp kinh nghiệm.
+        """
+        giao = nganh.loc[nganh[NGANH].isin(top[NGANH]) & nganh["_cap_gop"].isin(cap_gop)]
+        nhom_luong = giao.groupby([NGANH, "_cap_gop"])["_luong"]
+        thu_tu = top.sort_values(LUONG, ascending=False)[NGANH]
+        dem = (nhom_luong.count().unstack().reindex(index=thu_tu, columns=cap_gop).fillna(0).astype(int))
+        nhiet = nhom_luong.median().unstack().reindex_like(dem).where(dem >= n)
+        phu = tin[tin["_cap_gop"].isin(cap_gop)].groupby(["company_size", "_cap_gop"])["_co_muc"]
+        dem_phu = (
+            phu.size()
+            .unstack()
+            .reindex(index=quy_mo.index, columns=cap_gop)
+            .fillna(0)
+            .astype(int)
+        )
+        ty_le = phu.mean().unstack().reindex_like(dem_phu).where(dem_phu >= n)
+        return {
+            "luong_nganh_cap": nhiet,
+            "so_mau_nganh_cap": dem,
+            "do_phu_quy_mo_cap": ty_le,
+            "so_mau_do_phu": dem_phu,
+        }
