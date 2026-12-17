@@ -300,3 +300,127 @@ class BieuDoCoCau(BieuDo):
         truc.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         truc.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.09), frameon=False)
         return hinh
+
+
+class BieuDoPhanBo(BieuDo):
+    """Biểu diễn phân bố lương theo kinh nghiệm.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
+
+    def ve(self, bang: dict) -> Figure:
+        """Tạo hình từ các bảng tổng hợp.
+
+        Tham số:
+            bang: các bảng thống kê và tham số.
+        Trả về:
+            Figure chưa được ghi ra tệp.
+        Ngoại lệ:
+            KeyError khi thiếu bảng cần thiết.
+        """
+        hinh, (truc,) = _tao_hinh(
+            "Phân bố lương theo cấp kinh nghiệm",
+            "Hộp chứa 50% mức lương ở giữa. Vạch đậm là trung vị. "
+            "n là số tin có lương hợp lệ. Hình ẩn các điểm ngoài râu.",
+        )
+        tin = bang["luong_theo_cap"]
+        theo_cap = tin.groupby(CAP, observed=True)["normalized_salary"]
+        cap_bac = bang.get("cap_bac") or CauHinh.tu_yaml()["lam_sach"]["cap_bac"]
+        cac_cap = [cap for cap in cap_bac if cap in theo_cap.groups]
+        if not cac_cap:
+            _thieu_du_lieu(truc)
+            return hinh
+
+        luong = [theo_cap.get_group(cap) for cap in cac_cap]
+        hop = truc.boxplot(
+            luong, orientation="horizontal", patch_artist=True, showfliers=False, widths=0.58,
+            medianprops={"color": "#102E46", "linewidth": 2.5},
+            whiskerprops={"color": "#71879B"}, capprops={"color": "#71879B"},
+        )
+        nhan = []
+        for vi_tri, cap in enumerate(cac_cap):
+            nhom = luong[vi_tri]
+            nhan.append(f"{cap}\nn = {_so(len(nhom))}")
+            hop["boxes"][vi_tri].set(facecolor=MAU_CAP.get(cap, XANH), alpha=0.65, edgecolor="none")
+            truc.text(
+                1, vi_tri + 1, _so(nhom.median()), transform=truc.get_yaxis_transform(),
+                ha="right", va="center", fontsize=12, weight="bold", color="#183954",
+            )
+
+        truc.set_yticks(range(1, len(nhan) + 1), nhan)
+        truc.invert_yaxis()
+        truc.set_xlim(0, truc.get_xlim()[1] * 1.14)
+        truc.set_title("Trung vị (USD)", loc="right", fontsize=11, color="#183954")
+        truc.xaxis.set_major_formatter(lambda so, _: _so(so))
+        truc.set_xlabel("Lương năm (USD)")
+        truc.grid(axis="x", alpha=0.18)
+        return hinh
+
+
+class BieuDoLuongNganh(BieuDo):
+    """Vẽ bảng nhiệt lương theo ngành và cấp.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
+
+    def ve(self, bang: dict) -> Figure:
+        """Tạo hình từ các bảng tổng hợp.
+
+        Tham số:
+            bang: các bảng thống kê và tham số.
+        Trả về:
+            Figure chưa được ghi ra tệp.
+        Ngoại lệ:
+            KeyError khi thiếu bảng cần thiết.
+        """
+        return _ban_do_nhiet(
+            bang["luong_nganh_cap"],
+            bang["so_mau_nganh_cap"],
+            "Lương trung vị theo ngành và cấp kinh nghiệm (USD/năm)",
+            f"n là số tin có lương hợp lệ. Ô xám có dưới {bang['nguong']} tin. "
+            f"{bang['tham_so']['nhan_quan_ly']} gồm "
+            f"{' và '.join(bang['tham_so']['cap_quan_ly'])}.",
+            _so,
+        )
+
+
+class BieuDoDoPhu(BieuDo):
+    """Vẽ tỷ lệ công bố lương theo quy mô và cấp.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
+
+    def ve(self, bang: dict) -> Figure:
+        """Tạo hình từ các bảng tổng hợp.
+
+        Tham số:
+            bang: các bảng thống kê và tham số.
+        Trả về:
+            Figure chưa được ghi ra tệp.
+        Ngoại lệ:
+            KeyError khi thiếu bảng cần thiết.
+        """
+        return _ban_do_nhiet(
+            bang["do_phu_quy_mo_cap"].rename(index=lambda ma: f"Mã {ma:g}"),
+            bang["so_mau_do_phu"].rename(index=lambda ma: f"Mã {ma:g}"),
+            "Tỷ lệ tin ghi lương theo quy mô và cấp kinh nghiệm",
+            f"n là tổng số tin trong ô. Ô xám có dưới {bang['nguong']} tin. "
+            f"{bang['tham_so']['nhan_quan_ly']} gồm "
+            f"{' và '.join(bang['tham_so']['cap_quan_ly'])}.",
+            _ty_le,
+        )
