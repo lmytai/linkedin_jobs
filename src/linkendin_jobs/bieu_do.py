@@ -424,3 +424,71 @@ class BieuDoDoPhu(BieuDo):
             f"{' và '.join(bang['tham_so']['cap_quan_ly'])}.",
             _ty_le,
         )
+
+class BieuDoQuyMo(BieuDo):
+    """So sánh tỷ trọng tin, doanh nghiệp và trung vị lương."""
+
+    def ve(self, bang: dict) -> Figure:
+        """
+        Vẽ biểu đồ so sánh tỷ trọng và lương theo quy mô doanh nghiệp.
+
+        Tham số:
+            bang (dict): chứa các bảng thống kê và
+                tham số phân tích cần thiết để tạo biểu đồ.
+
+        Trả về:
+            Figure: Đối tượng hình Matplotlib chứa hai biểu đồ,
+                chưa được lưu thành tệp ảnh.
+
+        Ngoại lệ:
+            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+        """
+        hinh, (truc_tin, truc_luong) = _tao_hinh(
+            "Tỷ trọng tuyển dụng và lương trung vị theo quy mô doanh nghiệp",
+            "Chỉ xét công ty biết quy mô. Mỗi điểm lương là trung vị của nhóm đủ mẫu.",
+            so_cot=2,
+        )
+        quy_mo = bang["quy_mo"]
+        if quy_mo.empty:
+            _thieu_du_lieu(truc_tin)
+            _thieu_du_lieu(truc_luong)
+            return hinh
+
+        ma = quy_mo.index.to_numpy(float)
+        for cot, ten, mau, lech in [
+            ("ty_trong_tin", "Tin", XANH, -0.23),
+            ("ty_trong_cong_ty", "Công ty", LUC, 0.23),
+        ]:
+            thanh = truc_tin.bar(ma + lech, quy_mo[cot], 0.37, label=ten, color=mau)
+            nhan = [f"{so:.0%}" for so in quy_mo[cot]]
+            truc_tin.bar_label(thanh, labels=nhan, padding=4, fontsize=8.5)
+
+        truc_tin.set_title("Tỷ trọng tin và công ty")
+        truc_tin.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+        truc_tin.margins(y=0.22)
+        truc_tin.legend(frameon=False, ncol=2, loc="upper left")
+
+        luong = bang["luong_quy_mo"]
+        if luong.empty:
+            _thieu_du_lieu(truc_luong)
+        else:
+            tham_so = bang.get("tham_so") or CauHinh.tu_yaml()["phan_tich"]
+            for cap in tham_so["cap_so_sanh"]:
+                if not luong[CAP].eq(cap).any():
+                    continue
+                nhom = luong.loc[luong[CAP] == cap]
+                # Mã nào chưa đủ mẫu thì để trống trên đường lương.
+                nhom = nhom.set_index("company_size").reindex(ma)
+                truc_luong.plot(ma, nhom[LUONG], "o-", label=cap, color=MAU_CAP.get(cap, XANH))
+
+            truc_luong.set_title("Lương trung vị (USD/năm)")
+            dinh = luong[LUONG].max()
+            truc_luong.set_ylim(0, dinh * 1.26)
+            truc_luong.yaxis.set_major_formatter(lambda so, _: _so(so))
+            truc_luong.legend(frameon=False, ncol=3, loc="upper center", fontsize=9)
+
+        for truc in (truc_tin, truc_luong):
+            truc.set_xticks(ma)
+            truc.set_xlabel("Mã quy mô")
+            truc.grid(axis="y", alpha=0.16)
+        return hinh
