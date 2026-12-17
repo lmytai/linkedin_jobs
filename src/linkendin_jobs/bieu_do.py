@@ -145,7 +145,7 @@ def _ban_do_nhiet(gia_tri, so_mau, tieu_de, ghi_chu, dinh_dang):
 
 
 class BieuDoNganh(BieuDo):
-    """So sánh số tin và tỷ lệ công bố lương theo ngành.
+    """So sánh số tin và lương theo ngành.
 
     Tham số:
         Không có.
@@ -170,10 +170,7 @@ class BieuDoNganh(BieuDo):
         tong_tin = theo_cap["so_tin"].sum()
         # Một tin có thể thuộc nhiều ngành nên tính tỷ lệ chung theo cấp.
         do_phu = theo_cap["so_tin_co_thong_tin_luong"].sum() / tong_tin if tong_tin else 0
-        tieu_de = "Số tin và tỷ lệ công bố lương theo ngành"
-        if not top.empty:
-            dau = top.iloc[0]
-            tieu_de = f"{dau[NGANH]} dẫn đầu với {_so(dau['so_tin'])} tin"
+        tieu_de = "Số tin tuyển dụng và tỷ lệ tin ghi lương theo ngành"
 
         hinh, (truc_tin, truc_luong) = _tao_hinh(
             tieu_de,
