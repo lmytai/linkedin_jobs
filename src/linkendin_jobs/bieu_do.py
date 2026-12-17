@@ -201,3 +201,56 @@ class BieuDoNganh(BieuDo):
         truc_luong.set_xlim(0, max(truc_luong.get_xlim()[1], do_phu * 1.05))
         truc_luong.axvline(do_phu, ls="--", color="#657A90", lw=1.2, zorder=0)
         return hinh
+
+class BieuDoTuongQuan(BieuDo):
+    """Biểu diễn số tin và trung vị lương bằng biểu đồ phân tán."""
+
+    def ve(self, bang: dict) -> Figure:
+        """
+        Vẽ biểu đồ phân tán giữa số tin và lương trung vị theo ngành.
+
+        Tham số:
+            bang (dict): chứa các bảng thống kê và
+                tham số phân tích cần thiết để tạo biểu đồ.
+
+        Trả về:
+            Figure: Đối tượng hình Matplotlib thể hiện số tin
+                và lương trung vị theo ngành, chưa lưu ra tệp.
+
+        Ngoại lệ:
+            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+        """
+        nganh = bang["nganh_du_mau"]
+        tieu_de = "Mối quan hệ giữa số tin tuyển dụng và lương trung vị theo ngành"
+
+        hinh, cac_truc = _tao_hinh(
+            tieu_de,
+            f"{len(nganh)} ngành có ít nhất {bang['nguong']} tin có lương hợp lệ. "
+            "Nét đứt chỉ trung vị. Màu lục: lương từ trung vị trở lên; màu xanh: dưới trung vị.",
+        )
+        truc = cac_truc[0]
+        if nganh.empty:
+            _thieu_du_lieu(truc)
+            return hinh
+
+        trung_vi_tin = nganh["so_tin"].median()
+        trung_vi_luong = nganh[LUONG].median()
+        truc.axvline(trung_vi_tin, ls="--", color="#8399AB", lw=1)
+        truc.axhline(trung_vi_luong, ls="--", color="#8399AB", lw=1)
+        mau = np.where(nganh[LUONG] >= trung_vi_luong, LUC, XANH)
+        truc.scatter(nganh["so_tin"], nganh[LUONG], s=62, color=mau, edgecolor="white")
+        truc.set_xscale("log")
+        truc.xaxis.set_major_formatter(lambda so, _: _so(so))
+        truc.yaxis.set_major_formatter(lambda so, _: _so(so))
+        truc.set_xlabel("Số tin mỗi ngành (thang log)")
+        truc.set_ylabel("Lương trung vị (USD/năm)")
+        truc.set_ylim(0, nganh[LUONG].max() * 1.14)
+        truc.grid(axis="y", alpha=0.16)
+        truc.minorticks_off()
+
+        for _, dong in nganh.sort_values("so_tin", ascending=False).head(3).iterrows():
+            truc.annotate(
+                dong[NGANH], (dong["so_tin"], dong[LUONG]),
+                xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
+            )
+        return hinh
