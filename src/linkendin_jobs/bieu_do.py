@@ -50,3 +50,32 @@ def _so(gia_tri: float) -> str:
 def _ty_le(gia_tri: float) -> str:
     """Đổi tỷ lệ sang phần trăm với một chữ số thập phân và dấu phẩy."""
     return f"{gia_tri:.1%}".replace(".", ",")
+
+def _tao_hinh(tieu_de: str, ghi_chu: str, so_cot: int = 1, cao: float = 6):
+    """
+    Tạo khung hình và thiết lập định dạng chung cho các biểu đồ.
+
+    Tham số:
+        tieu_de (str): Tiêu đề chính của hình.
+        ghi_chu (str): Nội dung ghi chú hiển thị bên dưới hình.
+        so_cot (int): Số cột biểu đồ cần tạo, mặc định là 1.
+        cao (float): Chiều cao của hình tính bằng inch, mặc định là 6.
+
+    Trả về:
+        tuple: Gồm hai thành phần:
+            - hinh (Figure): Đối tượng hình của Matplotlib.
+            - cac_truc (np.ndarray): Mảng chứa các trục biểu đồ đã được định dạng.
+
+    Ngoại lệ:
+        ValueError: Khi số cột hoặc kích thước hình không hợp lệ.
+    """
+    hinh = Figure(figsize=(12, cao), layout="constrained")
+    hinh.get_layout_engine().set(w_pad=0.12, h_pad=0.12)
+    hinh.suptitle(tieu_de, fontsize=17, weight="bold", color="#15334B")
+    hinh.supxlabel(ghi_chu, fontsize=10, color="#40576B")
+    cac_truc = hinh.subplots(1, so_cot, squeeze=False)[0]
+    for truc in cac_truc:
+        truc.spines[:].set_visible(False)
+        truc.set_axisbelow(True)
+        truc.tick_params(labelsize=11, colors="#263F55", length=0, pad=6)
+    return hinh, cac_truc
