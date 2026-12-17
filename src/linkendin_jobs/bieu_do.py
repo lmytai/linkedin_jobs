@@ -79,3 +79,19 @@ def _tao_hinh(tieu_de: str, ghi_chu: str, so_cot: int = 1, cao: float = 6):
         truc.set_axisbelow(True)
         truc.tick_params(labelsize=11, colors="#263F55", length=0, pad=6)
     return hinh, cac_truc
+
+def _thieu_du_lieu(truc):
+    """
+    Hiển thị thông báo khi không đủ dữ liệu để vẽ biểu đồ.
+
+    Tham số:
+        truc (Axes): Đối tượng trục biểu đồ của Matplotlib cần hiển thị thông báo thiếu dữ liệu.
+
+    Trả về:
+        None: Không trả về giá trị, chỉ thay đổi nội dung hiển thị trên trục biểu đồ.
+
+    Ngoại lệ:
+        Không có ngoại lệ được xử lý riêng trong hàm.
+    """
+    truc.set_axis_off()
+    truc.text(0.5, 0.5, "Chưa đủ dữ liệu để so sánh", transform=truc.transAxes, ha="center")
