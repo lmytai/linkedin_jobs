@@ -95,3 +95,109 @@ def _thieu_du_lieu(truc):
     """
     truc.set_axis_off()
     truc.text(0.5, 0.5, "Chưa đủ dữ liệu để so sánh", transform=truc.transAxes, ha="center")
+
+
+def _ban_do_nhiet(gia_tri, so_mau, tieu_de, ghi_chu, dinh_dang):
+    """
+    Vẽ bản đồ nhiệt, ghi giá trị và số mẫu trên từng ô có dữ liệu.
+    
+    Tham số:
+        gia_tri: bảng giá trị dùng để tô màu các ô.
+        so_mau: bảng số mẫu tương ứng với từng ô trong gia_tri.
+        tieu_de: tiêu đề của hình.
+        ghi_chu: ghi chú hiển thị trên hình.
+        dinh_dang: hàm chuyển giá trị của ô thành chuỗi hiển thị.
+    Trả về:
+        Hình bản đồ nhiệt, hoặc hình có thông báo thiếu dữ liệu
+        nếu bảng rỗng hay tất cả các giá trị đều bị thiếu.
+    """
+    hinh, (truc,) = _tao_hinh(tieu_de, ghi_chu, cao=max(6, len(gia_tri) * 0.58 + 1.6))
+    if gia_tri.empty or gia_tri.isna().all().all():
+        _thieu_du_lieu(truc)
+        return hinh
+
+    so_mau = so_mau.reindex_like(gia_tri)
+    so_dong, so_cot = gia_tri.shape
+    bang_mau = colormaps["Blues"].with_extremes(bad="#E6EBF0")
+    anh = truc.imshow(gia_tri, aspect="auto", vmin=0, cmap=bang_mau)
+    truc.set_xlabel("Cấp kinh nghiệm · Màu càng đậm, giá trị càng cao", labelpad=10)
+    truc.set_xticks(range(so_cot), gia_tri.columns)
+    truc.set_yticks(range(so_dong), gia_tri.index)
+    truc.xaxis.tick_top()
+    truc.set_xticks(np.arange(so_cot + 1) - 0.5, minor=True)
+    truc.set_yticks(np.arange(so_dong + 1) - 0.5, minor=True)
+    truc.tick_params(which="minor", length=0)
+    truc.grid(which="minor", color="white", linewidth=2)
+
+    for (dong, cot), so in np.ndenumerate(gia_tri.to_numpy(float)):
+        if np.isnan(so):
+            continue
+        mau_chu = "white" if anh.norm(so) >= 0.65 else "#0E283F"
+        truc.text(
+            cot, dong - 0.14, dinh_dang(so),
+            ha="center", va="center", color=mau_chu, fontsize=11, weight="bold",
+        )
+        truc.text(
+            cot, dong + 0.2, f"n = {_so(so_mau.iloc[dong, cot])}",
+            ha="center", va="center", color=mau_chu, fontsize=9,
+        )
+    return hinh
+
+
+class BieuDoNganh(BieuDo):
+    """So sánh số tin và tỷ lệ công bố lương theo ngành.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
+
+    def ve(self, bang: dict) -> Figure:
+        """Tạo hình từ các bảng tổng hợp.
+
+        Tham số:
+            bang: các bảng thống kê và tham số.
+        Trả về:
+            Figure chưa được ghi ra tệp.
+        Ngoại lệ:
+            KeyError khi thiếu bảng cần thiết.
+        """
+        top = bang["top_nganh"]
+        theo_cap = bang["theo_cap"]
+        tong_tin = theo_cap["so_tin"].sum()
+        # Một tin có thể thuộc nhiều ngành nên tính tỷ lệ chung theo cấp.
+        do_phu = theo_cap["so_tin_co_thong_tin_luong"].sum() / tong_tin if tong_tin else 0
+        tieu_de = "Số tin và tỷ lệ công bố lương theo ngành"
+        if not top.empty:
+            dau = top.iloc[0]
+            tieu_de = f"{dau[NGANH]} dẫn đầu với {_so(dau['so_tin'])} tin"
+
+        hinh, (truc_tin, truc_luong) = _tao_hinh(
+            tieu_de,
+            f"Nét đứt là tỷ lệ tin ghi lương toàn mẫu ({_ty_le(do_phu)}). "
+            "Một tin có thể thuộc nhiều ngành.",
+            so_cot=2, cao=max(5, len(top) * 0.46 + 1.5),
+        )
+        if top.empty:
+            _thieu_du_lieu(truc_tin)
+            _thieu_du_lieu(truc_luong)
+            return hinh
+
+        for truc, cot, ten, mau, dinh_dang in [
+            (truc_tin, "so_tin", "Số tin tuyển dụng", XANH, _so),
+            (truc_luong, "do_phu", "Tỷ lệ tin ghi lương", LUC, _ty_le),
+        ]:
+            thanh = truc.barh(top[NGANH], top[cot], height=0.6, color=mau)
+            truc.bar_label(thanh, labels=top[cot].map(dinh_dang), padding=5, fontsize=10)
+            truc.invert_yaxis()
+            truc.set_title(ten, loc="left", color=mau, weight="bold")
+            truc.set_xlim(0, max(0.01, top[cot].max()) * 1.26)
+            truc.set_xticks([])
+
+        truc_luong.tick_params(labelleft=False)
+        truc_luong.set_xlim(0, max(truc_luong.get_xlim()[1], do_phu * 1.05))
+        truc_luong.axvline(do_phu, ls="--", color="#657A90", lw=1.2, zorder=0)
+        return hinh
