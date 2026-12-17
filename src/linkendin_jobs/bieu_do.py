@@ -492,3 +492,82 @@ class BieuDoQuyMo(BieuDo):
             truc.set_xlabel("Mã quy mô")
             truc.grid(axis="y", alpha=0.16)
         return hinh
+
+class VeBieuDoLinkedIn:
+    """Điều phối việc tạo và lưu các biểu đồ phân tích tuyển dụng."""
+
+    def __init__(self, phan_tich: PhanTichLinkedIn) -> None:
+        self.phan_tich = phan_tich
+
+    def _luu(self, hinh: Figure, thu_muc: Path, ten: str) -> Path:
+        """
+        Lưu một biểu đồ thành tệp ảnh theo cấu hình dự án.
+    
+        Tham số:
+            hinh (Figure): Đối tượng hình Matplotlib cần lưu.
+            thu_muc (Path): Đường dẫn thư mục chứa ảnh.
+            ten (str): Khóa dùng để lấy tên ảnh từ cấu hình.
+    
+        Trả về:
+            Path: Đường dẫn tệp ảnh đã được lưu.
+    
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi đường dẫn tệp không
+                hợp lệ hoặc nằm trong thư mục dữ liệu gốc.
+            OSError: Khi không thể tạo thư mục hoặc lưu ảnh.
+        """
+        cau_hinh = self.phan_tich.cau_hinh
+        ve = cau_hinh["bieu_do"]
+        tep = thu_muc / ve["ten_hinh"][ten]
+        raw = cau_hinh.goc_repo / cau_hinh["nap"]["thu_muc_raw"]
+        if tep.resolve().parent != thu_muc.resolve() or tep.resolve().is_relative_to(raw.resolve()):
+            raise DuLieuKhongHopLeError("Không ghi ảnh vào dữ liệu gốc hoặc ngoài thư mục ra.")
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        hinh.savefig(tep, dpi=ve["dpi"], bbox_inches="tight", pad_inches=0.25)
+        hinh.clear()
+        return tep
+
+    def ve_tu_bang(self, bang: dict, thu_muc_ra: Path) -> list[Path]:
+        """
+        Tạo và lưu các biểu đồ từ những bảng thống kê có sẵn.
+    
+        Tham số:
+            bang (dict): Dictionary kết quả từ hàm lap_bang().
+            thu_muc_ra (Path): Đường dẫn thư mục lưu các ảnh.
+    
+        Trả về:
+            list[Path]: Danh sách đường dẫn các tệp PNG đã lưu.
+    
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi đường dẫn lưu ảnh không hợp lệ.
+            OSError: Khi không thể ghi tệp ảnh.
+        """
+        cac_hinh = {
+            "nganh": BieuDoNganh(),
+            "tuong_quan": BieuDoTuongQuan(),
+            "co_cau": BieuDoCoCau(),
+            "phan_bo": BieuDoPhanBo(),
+            "luong_nganh_cap": BieuDoLuongNganh(),
+            "quy_mo": BieuDoQuyMo(),
+            "do_phu": BieuDoDoPhu(),
+        }
+        return [self._luu(bo_ve.ve(bang), thu_muc_ra, ten) for ten, bo_ve in cac_hinh.items()]
+
+    def ve(self, df: pd.DataFrame, thu_muc_ra: Path) -> list[Path]:
+        """
+        Tạo và lưu các biểu đồ từ dữ liệu tuyển dụng đã làm sạch.
+    
+        Tham số:
+            df (pd.DataFrame): Bảng dữ liệu tuyển dụng đã làm sạch.
+            thu_muc_ra (Path): Đường dẫn thư mục lưu các ảnh.
+    
+        Trả về:
+            list[Path]: Danh sách đường dẫn các tệp ảnh đã lưu.
+    
+        Ngoại lệ:
+            DuLieuKhongHopLeError: Khi dữ liệu đầu vào hoặc
+                đường dẫn lưu ảnh không hợp lệ.
+            OSError: Khi không thể ghi tệp ảnh.
+        """
+        bang = self.phan_tich.lap_bang(df)
+        return self.ve_tu_bang(bang, thu_muc_ra)
