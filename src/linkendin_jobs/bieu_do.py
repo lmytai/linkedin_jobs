@@ -571,3 +571,22 @@ class VeBieuDoLinkedIn:
         """
         bang = self.phan_tich.lap_bang(df)
         return self.ve_tu_bang(bang, thu_muc_ra)
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """
+    Tạo và lưu các biểu đồ từ dữ liệu tuyển dụng đã làm sạch.
+
+    Tham số:
+        df (pd.DataFrame): Bảng dữ liệu tin tuyển dụng.
+        thu_muc_ra (str | Path): Đường dẫn thư mục lưu các tệp ảnh biểu đồ.
+
+    Trả về:
+        list[Path]: Danh sách đường dẫn các tệp ảnh
+            đã được tạo và lưu theo thứ tự biểu đồ.
+
+    Ngoại lệ:
+        DuLieuKhongHopLeError: Khi dữ liệu đầu vào hoặc
+            đường dẫn lưu ảnh không hợp lệ.
+        OSError: Khi không thể tạo thư mục hoặc lưu ảnh.
+    """
+    return VeBieuDoLinkedIn(PhanTichLinkedIn()).ve(df, Path(thu_muc_ra))
