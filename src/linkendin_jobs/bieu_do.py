@@ -251,3 +251,52 @@ class BieuDoTuongQuan(BieuDo):
                 xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
             )
         return hinh
+
+class BieuDoCoCau(BieuDo):
+    """Biểu diễn cơ cấu kinh nghiệm theo ngành."""
+
+    def ve(self, bang: dict) -> Figure:
+        """
+        Vẽ biểu đồ thanh ngang xếp chồng thể hiện tỷ trọng
+        tin tuyển dụng theo cấp kinh nghiệm của từng ngành.
+
+        Tham số:
+            bang (dict): chứa các bảng thống kê và
+                tham số phân tích cần thiết để tạo biểu đồ.
+
+        Trả về:
+            Figure: Đối tượng hình Matplotlib thể hiện cơ cấu
+                kinh nghiệm theo ngành, chưa lưu ra tệp.
+
+        Ngoại lệ:
+            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+        """
+        co_cau = bang["co_cau"]
+        cap_dau = bang["tham_so"]["cap_dau_vao"]
+        nganh = co_cau.drop("Toàn mẫu").sort_values(cap_dau, ascending=False)
+        ty_trong = pd.concat([co_cau.loc[["Toàn mẫu"]], nganh])
+        hinh, cac_truc = _tao_hinh(
+            "Cơ cấu tin tuyển dụng theo cấp kinh nghiệm của từng ngành",
+            f"Các ngành xếp theo tỷ trọng {cap_dau} giảm dần.",
+            cao=max(6, len(ty_trong) * 0.43 + 2),
+        )
+        truc = cac_truc[0]
+        ben_trai = np.zeros(len(ty_trong))
+        for cap in ty_trong:
+            ty_le = ty_trong[cap].fillna(0)
+            thanh = truc.barh(
+                ty_trong.index, ty_le, left=ben_trai, label=cap,
+                color=MAU_CAP.get(cap, "#DBE2E9"), height=0.72,
+            )
+            truc.bar_label(
+                thanh, labels=[f"{so:.0%}" if so >= 0.07 else "" for so in ty_le],
+                label_type="center", fontsize=10,
+                color="#12334B" if cap in ("Internship", "Not specified") else "white",
+            )
+            ben_trai += ty_le.to_numpy()
+
+        truc.invert_yaxis()
+        truc.set_xlim(0, 1)
+        truc.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+        truc.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.09), frameon=False)
+        return hinh
