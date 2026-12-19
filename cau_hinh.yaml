@@ -55,3 +55,49 @@ lam_sach:
   bo_luong_sai:
     - [3891257272, 1, 1]
   dau_ra: data/processed/linkedin_jobs_clean.csv
+
+nhat_ky: ket_qua/nhat_ky.log
+
+phan_tich:
+  nguong_co_luong: 30
+  nguong_doi_chieu: [20, 50]
+  luong_min: 15000
+  luong_max: 500000
+  cap_dau_vao: Entry level
+  cap_quan_ly: [Director, Executive]
+  nhan_quan_ly: Director+
+  cap_so_sanh: [Entry level, Associate, Mid-Senior level]
+  bang:
+    top_nganh: ket_qua/bang/b4_nganh.csv
+    top_entry: ket_qua/bang/b5_entry.csv
+    luong_quy_mo: ket_qua/bang/b6_luong_quy_mo.csv
+    doanh_nghiep: ket_qua/bang/b7_doanh_nghiep.csv
+    kinh_nghiem: ket_qua/bang/b8_kinh_nghiem.csv
+    nganh_kinh_nghiem: ket_qua/bang/b1_tong_hop_theo_nganh_kinh_nghiem.csv
+    quy_mo: ket_qua/bang/b2_tong_hop_theo_quy_mo.csv
+    so_sanh_quy_mo: ket_qua/bang/b3_so_sanh_quy_mo.csv
+
+
+bieu_do:
+  thu_muc_ra: ket_qua/hinh
+  so_nhom: 10
+  dpi: 200
+  ten_hinh:
+    nganh: 01_nganh.png
+    tuong_quan: 02_tuong_quan.png
+    co_cau: 03_co_cau.png
+    phan_bo: 04_phan_bo.png
+    luong_nganh_cap: 05_luong_nganh_cap.png
+    quy_mo: 06_quy_mo.png
+    do_phu: 07_do_phu.png
+
+du_an:
+  nhom: "13"
+  thanh_vien:
+    - "24110235"  # Lê Mỹ Tài
+    - "24110199"  # Châu Hữu Lợi
+    - "24110223"  # Nguyễn Hoàng Phúc
+    - "24110192"  # Đỗ Thành Kiên
+  cau_hoi: "Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?"
+  seed: 2026
+tom_tat: ket_qua/tom_tat.json
