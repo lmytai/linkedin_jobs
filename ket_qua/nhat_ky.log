@@ -1,0 +1,29 @@
+2026-12-19 18:21:51,525 INFO cau_hinh=CauHinh(tep='cau_hinh.yaml')
+2026-12-19 18:21:51,525 INFO Bắt đầu nap
+2026-12-19 18:21:52,965 INFO nap | tep=postings.csv | so_dong_vao=123849
+2026-12-19 18:21:53,073 INFO nap | tep=companies.csv | so_dong_vao=24473
+2026-12-19 18:21:53,089 INFO nap | thieu_company_id=1717 | company_id_khong_khop=1
+2026-12-19 18:21:53,194 INFO nap | tep=job_industries.csv | so_dong_vao=164808
+2026-12-19 18:21:53,213 INFO nap | tep=industries.csv | so_dong_vao=422
+2026-12-19 18:21:53,300 INFO nap | lien_ket_thieu_khoa=0 | lien_ket_mo_coi=5845 | cap_trung=0 | ma_nganh_khong_khop=0 | khop_nhung_thieu_ten=100
+2026-12-19 18:21:54,796 INFO nap | tin_khong_co_lien_ket=1436 | thieu_quy_mo=6707
+2026-12-19 18:21:56,475 INFO nap | so_dong_vao=123849 | so_dong_ra=123849 | so_dong_loai=0 | Ghép trái giữ nguyên số tin gốc.
+2026-12-19 18:21:56,476 INFO Bắt đầu lam-sach
+2026-12-19 18:21:59,478 INFO lam-sach | trung_hoan_toan=0 | listed_time_thieu_hoac_sai=0 | ngoai_nam=0 | thieu_cong_ty=1719 | nghi_trung=8164
+2026-12-19 18:21:59,550 INFO lam-sach | bo_luong_sai=1
+2026-12-19 18:21:59,552 INFO lam-sach | dien_med_salary=28240
+2026-12-19 18:22:06,223 INFO lam-sach | so_dong_vao=123849 | so_dong_ra=113966 | so_dong_loai=9883 | thong_ke={'gia_tri_thieu': 25847, 'ban_ghi_trung': 8164, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 2}
+2026-12-19 18:22:06,223 INFO Bắt đầu phan-tich
+2026-12-19 18:22:08,284 INFO phan-tich | bang=ket_qua/bang/b1_tong_hop_theo_nganh_kinh_nghiem.csv | so_dong_bang=1858
+2026-12-19 18:22:08,326 INFO phan-tich | bang=ket_qua/bang/b2_tong_hop_theo_quy_mo.csv | so_dong_bang=7402
+2026-12-19 18:22:08,331 INFO phan-tich | bang=ket_qua/bang/b3_so_sanh_quy_mo.csv | so_dong_bang=57
+2026-12-19 18:22:08,333 INFO phan-tich | bang=ket_qua/bang/b4_nganh.csv | so_dong_bang=10
+2026-12-19 18:22:08,335 INFO phan-tich | bang=ket_qua/bang/b5_entry.csv | so_dong_bang=10
+2026-12-19 18:22:08,337 INFO phan-tich | bang=ket_qua/bang/b6_luong_quy_mo.csv | so_dong_bang=21
+2026-12-19 18:22:08,341 INFO phan-tich | bang=ket_qua/bang/b7_doanh_nghiep.csv | so_dong_bang=7
+2026-12-19 18:22:08,343 INFO phan-tich | bang=ket_qua/bang/b8_kinh_nghiem.csv | so_dong_bang=7
+2026-12-19 18:22:08,343 INFO phan-tich | dung_tinh_luong=33548 | loai_khoi_trung_vi=80418 | thiếu lương, sai tiền tệ hoặc ngoài ngưỡng, vẫn tính số tin
+2026-12-19 18:22:08,343 INFO phan-tich | so_dong_vao=113966 | so_dong_ra=113966 | so_dong_loai=0 | Tổng hợp 8 bảng.
+2026-12-19 18:22:08,343 INFO Bắt đầu bieu-do
+2026-12-19 18:22:52,796 INFO bieu-do | so_dong_vao=113966 | so_dong_ra=113966 | so_dong_loai=0 | Dùng bảng tổng hợp để vẽ 7 hình.
+2026-12-19 18:22:52,802 INFO Hoàn thành trong 61.275 giây
