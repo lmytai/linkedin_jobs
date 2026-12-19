@@ -520,34 +520,57 @@ class PhanTichLinkedIn:
             "ket_qua": ket_qua,
         }
 
-    def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
-        """Tổng hợp tin và lương theo nhóm.
-    
-        Tham số:
-            df: bảng sạch với mã tin duy nhất.
-            theo: các trường dùng để nhóm.
-        Trả về:
-            Số tin, độ phủ và trung vị của mỗi nhóm.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi thiếu cột nhóm hoặc mã tin không hợp lệ.
-        """
-        return PhanTichLinkedIn().tong_hop(df, theo)
-    
-    
-    def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
-        """Tóm tắt kết quả theo cấu hình dự án.
-    
-        Tham số:
-            df: bảng tin sạch.
-        Trả về:
-            Các giá trị đơn cho mục ket_qua.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi ngưỡng hoặc mã tin không hợp lệ.
-        """
-        pt = PhanTichLinkedIn()
-        nguong_co_luong = pt.cau_hinh["phan_tich"]["nguong_co_luong"]
-        return pt.tra_loi_cau_hoi(df, nguong_co_luong)
+    def tong_hop(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tổng hợp số tin và lương theo các cột được chọn.
 
+        Tham số:
+            df: bảng tin tuyển dụng đã làm sạch.
+            theo: danh sách tên cột dùng để gom nhóm, chẳng hạn
+                cấp kinh nghiệm hoặc tên ngành.
+        Trả về:
+            Bảng thống kê của từng nhóm, gồm số tin, số tin có
+            lương hợp lệ, lương trung vị và tỷ lệ tin có thông tin lương.
+        Ngoại lệ:
+            DuLieuKhongHopLeError nếu danh sách cột hoặc dữ liệu
+            đầu vào không hợp lệ.
+        """
+        if (
+                not isinstance(theo, list)
+                or not theo
+                or not all(isinstance(cot, str) for cot in theo)
+                or len(theo) != len(set(theo))
+        ):
+            raise DuLieuKhongHopLeError(
+                "theo phải là danh sách tên cột khác nhau, không rỗng."
+            )
+
+        cot_can_co = ["industries" if cot == NGANH else cot for cot in theo]
+        _kiem_tra_bang(df, cot_can_co)
+
+        tin = self._chuan_bi(df)
+        mau = self._tach_nganh(tin) if NGANH in theo else tin
+        return self._tong_hop(mau, theo)
+
+    def tra_loi_cau_hoi(
+            self, df: pd.DataFrame, nguong_co_luong: int
+    ) -> dict[str, object]:
+        """Tóm tắt kết quả phân tích tin tuyển dụng.
+
+        Tham số:
+            df: bảng tin tuyển dụng đã làm sạch.
+            nguong_co_luong: số tin có lương hợp lệ tối thiểu
+                để tính hoặc so sánh lương trung vị.
+        Trả về:
+            Từ điển chứa số liệu toàn mẫu, ngành có nhiều tin nhất
+            và kết quả so sánh lương theo quy mô khi đủ dữ liệu.
+        Ngoại lệ:
+            DuLieuKhongHopLeError nếu dữ liệu đầu vào không hợp lệ
+            hoặc nguong_co_luong không phải số nguyên dương.
+        """
+        self._kiem_tra_nguong(nguong_co_luong)
+        tin = self._chuan_bi(df)
+        nganh = self._tach_nganh(tin)
+        return self._tong_hop_chinh(tin, nganh, nguong_co_luong)["ket_qua"]
     def lap_bang(self, df: pd.DataFrame, n: int | None = None) -> dict:
         """
         Tạo các bảng thống kê và kết quả phân tích tin tuyển dụng.
