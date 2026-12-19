@@ -45,7 +45,7 @@ class NapLinkedIn:
         self.thu_muc_goc = thu_muc_goc
         self.cac_nguon = self._tao_nguon() if cac_nguon is None else cac_nguon
 
-    def _tao_nguon(self) -> dict[str, NguonDuLieu]
+    def _tao_nguon(self) -> dict[str, NguonDuLieu]:
         nguon = {}
         for ten in NGUON:
             if ten not in self.cau_hinh_nap:
