@@ -7,6 +7,10 @@ NGUON = ("postings", "job_industries", "industries", "companies")
 BANG = (
     "nganh_kinh_nghiem", "quy_mo", "so_sanh_quy_mo", "top_nganh",
     "top_entry", "luong_quy_mo", "doanh_nghiep", "kinh_nghiem",)
+HINH = (
+    "nganh", "tuong_quan", "co_cau", "phan_bo", "luong_nganh_cap",
+    "quy_mo", "do_phu",
+)
 class CauHinh:
     """Giải quyết đường dẫn theo gốc dự án và kiểm tra quy tắc từ YAML.
     Tham số:
