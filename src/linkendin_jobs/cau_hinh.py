@@ -18,7 +18,7 @@ class CauHinh:
         DuLieuKhongHopLeError khi giá trị hoặc đường dẫn không hợp lệ.
     """
     def __init__(self, du_lieu: dict[str, Any], duong_dan: Path, goc_repo: Path) -> None:
-         """Lưu cấu hình và kiểm tra các giá trị, danh mục và đường dẫn trước khi dùng trong dự án.
+        """Lưu cấu hình và kiểm tra các giá trị, danh mục và đường dẫn trước khi dùng trong dự án.
         Tham số:
             du_lieu: Từ điển chứa các mục cấu hình.
             duong_dan: Đường dẫn của tệp cấu hình, dùng để ghi tên tệp khi báo lỗi.
