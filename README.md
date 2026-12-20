@@ -3,7 +3,7 @@
 **MTH10605 · Lớp 24TTH · Nhóm 13**  
 Lê Mỹ Tài · Châu Hữu Lợi · Nguyễn Hoàng Phúc · Đỗ Thành Kiên
 
-[Notebook tổng hợp có sẵn kết quả](notebooks/2.0-bao-cao-tong-hop.ipynb) · [Báo cáo](tai_lieu/BAO_CAO.pdf) · [Slide](tai_lieu/SLIDE.pdf) · [Khảo sát dữ liệu](notebooks/1.0-khao-sat-ban-dau.ipynb)
+[Đọc trang tổng quan đồ án](tai_lieu/TONG_QUAN.md)
 
 ## Cau hoi phan tich
 
@@ -20,7 +20,7 @@ Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác 
 | industries | 422 × 2 | Tra tên ngành theo industry_id |
 | companies | 24.473 × 10 | Tra company_size theo company_id |
 
-Phép ghép trái theo `company_id` và phép gom nhãn theo `job_id` giữ nguyên 123.849 tin. Trong 164.808 liên kết, 5.845 dòng không có tin tương ứng. Có 100 liên kết khớp mã nhưng thiếu tên và 1.436 tin không có liên kết. Mỗi tin góp tối đa một lần vào từng tên ngành. Không cộng số tin giữa các ngành.
+Bỏ bảng công ty sẽ mất chiều quy mô. Thiếu bảng liên kết hoặc danh mục sẽ không so sánh được theo tên ngành. Phép ghép trái theo `company_id` và phép gom nhãn theo `job_id` giữ nguyên 123.849 tin. Trong 164.808 liên kết, 5.845 dòng không có tin tương ứng. Có 100 liên kết khớp mã nhưng thiếu tên và 1.436 tin không có liên kết. Mỗi tin góp tối đa một lần vào từng tên ngành. Không cộng số tin giữa các ngành.
 
 ## Cach chay
 
@@ -39,16 +39,17 @@ Chạy trong PowerShell từ thư mục chứa `chay.py` với Python 3.14.7.
 python -m venv .venv
 ./.venv/Scripts/python.exe -m pip install -r requirements.txt
 ./.venv/Scripts/python.exe -m pip check
-./.venv/Scripts/python.exe -m pytest -q tests
+./.venv/Scripts/pytest.exe -q
 ./.venv/Scripts/python.exe chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
-Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu thật. Sau khi cài thư viện, chương trình và kiểm thử đều chạy ngoại tuyến. Với môi trường đã kích hoạt, dùng `python -m pytest -q tests` và `python chay.py --giai-doan tat-ca`.
+Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu thật. Sau khi cài thư viện, chương trình và kiểm thử đều chạy ngoại tuyến. Với môi trường đã kích hoạt, dùng `pytest -q` và `python chay.py --giai-doan tat-ca`.
 
 - Để chạy riêng, thay `tat-ca` bằng `nap`, `lam-sach`, `phan-tich` hoặc `bieu-do`. Hai bước cuối đều đọc CSV sạch. Chạy `tat-ca` để đồng bộ bảng, hình và JSON.
 - Đường dẫn trong YAML tính từ thư mục chứa `chay.py`. Chương trình tạo thư mục đầu ra nếu thiếu. Mỗi bước hoàn tất in một dòng `[xong]`. Lỗi trả mã khác 0.
 - Để thử ngưỡng mới, thay `phan_tich.nguong_co_luong` trong bản sao YAML và truyền tên bản sao qua `--cau-hinh`. Giữ 30 khi đối chiếu báo cáo.
 - Báo cáo dùng tin đăng năm 2024 theo UTC. Để khảo sát năm khác, đổi `lam_sach.nam` trong bản sao YAML và chạy lại `tat-ca` với `--cau-hinh`. Nếu không có tin đúng năm, chương trình dừng và báo năm đã chọn.
+- Trước khi nộp, thay bốn mã `00000000` bằng MSSV thật trong `du_an`, đối chiếu `PHAN_CONG.md` với `git shortlog -sn HEAD` và cập nhật bìa tài liệu. Sau đó chạy lại toàn bộ.
 
 ## Cau truc thu muc
 
@@ -56,7 +57,7 @@ Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu t
 - `src/linkedin_jobs/` chứa sáu hàm công khai và các lớp dưới đây.
 - `data/raw/` chứa CSV gốc, `external/` dành cho nguồn bổ sung, `interim/` chứa bảng ghép, `processed/` chứa bảng sạch.
 - `tests/` chứa dữ liệu mẫu và các phép kiểm thử nạp, khảo sát, làm sạch, phân tích và vẽ biểu đồ. Các tệp mẫu nhỏ nằm trong `tests/du_lieu_mau/`.
-- [Notebook khảo sát](notebooks/1.0-khao-sat-ban-dau.ipynb) trình bày mẫu của bốn bảng gốc, độ khớp của khóa ghép, phân bố danh mục và các vấn đề cần xử lý. [Notebook tổng hợp](notebooks/2.0-bao-cao-tong-hop.ipynb) trình bày số liệu sau làm sạch, các bảng kết quả và biểu đồ.
+- [Notebook khảo sát](notebooks/1.0-khao-sat-ban-dau.ipynb) xem ba dòng đầu của mỗi bảng, kiểm tra khóa ghép, phân bố danh mục và khuyết tật theo cột. Notebook dùng các nhóm nghi đăng lại và dòng lương đã đối chiếu mô tả để minh họa cách xử lý. Chạy notebook để so sánh trước, sau trên cùng mã tin và xuất `notebooks/chat_luong_du_lieu.csv` theo `khao_sat.bao_cao` trong YAML. CSV ghi số dòng, mẫu số, tỷ lệ và cách đếm.
 - `ket_qua/` chứa nhật ký, JSON, tám bảng CSV và bảy hình PNG do chương trình liệt kê trong JSON.
 - `tai_lieu/` chứa báo cáo, trình chiếu và [từ điển](tai_lieu/tu_dien_du_lieu.md).
 
@@ -73,7 +74,7 @@ Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu t
 | LamSachLinkedIn | lam_sach.py | Lọc tin, chuẩn hóa và thống kê làm sạch. |
 | PhanTichLinkedIn | phan_tich.py | Chuẩn bị dữ liệu và tính thống kê mô tả. |
 | BieuDo | bieu_do.py | Quy định giao diện ve cho các loại biểu đồ. |
-| BieuDoNganh | bieu_do.py | So sánh số tin và tỷ lệ tin ghi lương theo ngành. |
+| BieuDoNganh | bieu_do.py | So sánh số tin và lương theo ngành. |
 | BieuDoTuongQuan | bieu_do.py | Biểu diễn số tin và trung vị lương bằng biểu đồ phân tán. |
 | BieuDoCoCau | bieu_do.py | Biểu diễn cơ cấu kinh nghiệm theo ngành. |
 | BieuDoPhanBo | bieu_do.py | Biểu diễn phân bố lương theo kinh nghiệm. |
@@ -95,7 +96,7 @@ Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu t
 | Hai cận cùng bằng 1 USD | Xóa mức lương của 1 tin, vẫn giữ tin | Mô tả có nhiều khoảng theo bang. |
 | Kiểu sai | Ép kiểu ngày và các cột lương, coi giá trị không hữu hạn là thiếu. Ghi nhận 0 lỗi kiểu | Tách lỗi kiểu khỏi lỗi đơn vị. |
 
-Các bộ đếm trong `thong_ke_lam_sach` có đơn vị khác nhau. Chẳng hạn, một tin có thể vừa thiếu cấp kinh nghiệm vừa sai kỳ lương. Để tính số tin bị loại, lấy số dòng trước khi làm sạch trừ số dòng còn lại.
+Trong `thong_ke_lam_sach`, `gia_tri_thieu` đếm ô cấp kinh nghiệm được điền. `ban_ghi_trung` đếm dòng trùng hoàn toàn và dòng nghi đăng lặp bị loại. `kieu_sai` đếm thời gian sai sau khử trùng hoàn toàn và ô lương sai trên tin giữ lại. `danh_muc_chuan_hoa` đếm nhãn cấp, tiền tệ và kỳ lương thay đổi, trừ ô trống được điền. Nhật ký ghi riêng số tin thiếu công ty và số ô lương được bổ sung. Không cộng bốn bộ đếm để suy ra số dòng bị loại.
 
 ## Ket qua chinh
 
@@ -103,7 +104,7 @@ Từ 123.849 tin, còn 113.966 tin trong khoảng 24/03–20/04/2024 theo UTC. C
 
 - Hospitals and Health Care dẫn đầu với 15.832 tin. Riêng Entry level có 6.334 tin và trung vị 52.416 USD/năm trên 1.227 tin hợp lệ.
 - Toàn mẫu có 33.812 tin Entry level và 38.934 tin Mid-Senior level. Trung vị lần lượt là 53.004,40 và 108.316 USD/năm.
-- Trong số các doanh nghiệp có thông tin quy mô, mã 7 chiếm 36,82% số tin và 9,00% số công ty. Trong 57 cặp ngành và cấp đủ mẫu, chênh lệch lớn nhất là 71.012,50 USD/năm ở Technology, Information and Internet, Mid-Senior level. Mỗi mã phải có ít nhất 30 tin có lương hợp lệ.
+- Mã 7 chiếm 36,82% số tin và 9,00% số công ty biết quy mô. Trong 57 cặp ngành và cấp đủ mẫu, chênh lệch lớn nhất là 71.012,50 USD/năm ở Technology, Information and Internet, Mid-Senior level. Mỗi mã phải có ít nhất 30 tin có lương hợp lệ.
 
 **Độ nhạy với cỡ mẫu** được kiểm tra trên cùng bảng sạch. Mỗi cặp ngành và cấp cần ít nhất hai mã quy mô đạt ngưỡng.
 

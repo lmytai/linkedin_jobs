@@ -1,6 +1,6 @@
 | MSSV | Họ tên | Các mô-đun và lớp phụ trách | Số commit |
 |---|---|---|---:|
-| 24110235 | Lê Mỹ Tài | Khảo sát, nạp và làm sạch dữ liệu, cấu hình, báo cáo và slide | 22 |
-| 24110199 | Châu Hữu Lợi | Khảo sát, kiểm thử nạp và làm sạch, biểu đồ, báo cáo và slide | 22 |
-| 24110223 | Nguyễn Hoàng Phúc | Phân tích, biểu đồ, kiểm thử và tích hợp chương trình | 29 |
-| 24110192 | Đỗ Thành Kiên | Cấu hình, phân tích, biểu đồ, kiểm thử và tích hợp chương trình | 25 |
+| 24110235 | Lê Mỹ Tài | Phần dữ liệu: khảo sát, nạp và làm sạch dữ liệu, báo cáo, slide. Chọn cấu hình | 12|
+| 24110199 | Châu Hữu Lợi | Phần phân tích và vẽ biểu đồ: phân tích, test phân tích, biểu đồ, test biểu đồ. tổng hợp chạy | 11|
+| 24110223 | Nguyễn Hoàng Phúc | Phần phân tích và vẽ biểu đồ: phân tích, test phân tích, biểu đồ, test biểu đồ. tổng hợp chạy | 14|
+| 24110192 | Đỗ Thành Kiên | Phần dữ liệu: test nạp và test làm sạch dữ liệu . Tạo duyệt cấu hình cho dự án | 12|

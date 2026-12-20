@@ -1,5 +1,3 @@
-"""Xuất sáu hàm công khai của quy trình phân tích tin tuyển dụng."""
-
 from .nap import nap_du_lieu
 from .lam_sach import lam_sach, thong_ke_lam_sach
 from .phan_tich import tong_hop, tra_loi_cau_hoi

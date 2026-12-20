@@ -19,7 +19,6 @@ from src.linkedin_jobs.phan_tich import CAP, LUONG, PhanTichLinkedIn
 
 
 def _doc_csv(cau_hinh: CauHinh, muc: str, buoc: str) -> pd.DataFrame:
-    """Đọc CSV đã sinh ở bước trước và chỉ rõ bước cần chạy nếu tệp chưa có."""
     ten = cau_hinh[muc]["dau_ra"]
     tep = cau_hinh.goc_repo / ten
     if not tep.is_file():
@@ -31,13 +30,11 @@ def _doc_csv(cau_hinh: CauHinh, muc: str, buoc: str) -> pd.DataFrame:
 
 
 def _ghi_csv(df: pd.DataFrame, tep: Path) -> None:
-    """Ghi bảng UTF-8 không kèm chỉ mục, tạo thư mục cha khi cần."""
     tep.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(tep, index=False, encoding="utf-8")
 
 
 def _xong(ten: str, vao: int, ra: int, loai: int, ly_do: str) -> None:
-    """Ghi số dòng và lý do loại vào nhật ký, rồi thông báo hoàn tất trên CLI."""
     logging.info(
         "%s | so_dong_vao=%d | so_dong_ra=%d | so_dong_loai=%d | %s",
         ten, vao, ra, loai, ly_do,
@@ -46,7 +43,6 @@ def _xong(ten: str, vao: int, ra: int, loai: int, ly_do: str) -> None:
 
 
 def _chay_nap(cau_hinh: CauHinh) -> pd.DataFrame:
-    """Ghép bốn nguồn, lưu CSV trung gian và trả về bảng tin đã ghép."""
     logging.info("Bắt đầu nap")
     tin = NapLinkedIn(cau_hinh["nap"], cau_hinh.goc_repo).doc()
     _ghi_csv(tin, cau_hinh.goc_repo / cau_hinh["nap"]["dau_ra"])
@@ -55,7 +51,6 @@ def _chay_nap(cau_hinh: CauHinh) -> pd.DataFrame:
 
 
 def _chay_lam_sach(cau_hinh: CauHinh, tin: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Lưu bảng sạch và trả về bảng đó cùng bốn số đếm làm sạch."""
     logging.info("Bắt đầu lam-sach")
     muc = cau_hinh["lam_sach"]
     try:
@@ -69,7 +64,6 @@ def _chay_lam_sach(cau_hinh: CauHinh, tin: pd.DataFrame) -> tuple[pd.DataFrame, 
 
 
 def _phan_tich(cau_hinh: CauHinh, sach: pd.DataFrame) -> dict:
-    """Tính các bảng và bổ sung tên CSV sạch vào thông báo lỗi dữ liệu."""
     try:
         return PhanTichLinkedIn(cau_hinh).lap_bang(sach)
     except DuLieuKhongHopLeError as loi:
@@ -77,7 +71,6 @@ def _phan_tich(cau_hinh: CauHinh, sach: pd.DataFrame) -> dict:
 
 
 def _chay_phan_tich(cau_hinh: CauHinh, sach: pd.DataFrame) -> dict:
-    """Xuất các bảng CSV và trả lại số liệu để dùng tiếp khi vẽ."""
     logging.info("Bắt đầu phan-tich")
     bang = _phan_tich(cau_hinh, sach)
     cac_bang = {
@@ -104,7 +97,6 @@ def _chay_phan_tich(cau_hinh: CauHinh, sach: pd.DataFrame) -> dict:
 
 
 def _chay_bieu_do(cau_hinh: CauHinh, sach: pd.DataFrame, bang: dict | None = None) -> list[Path]:
-    """Xuất biểu đồ, dùng lại bảng đã tính nếu chạy toàn bộ."""
     logging.info("Bắt đầu bieu-do")
     if bang is None:
         bang = _phan_tich(cau_hinh, sach)
@@ -115,7 +107,7 @@ def _chay_bieu_do(cau_hinh: CauHinh, sach: pd.DataFrame, bang: dict | None = Non
 
 
 def _so_lieu(bang: dict) -> dict[str, object]:
-    """Tập hợp số liệu cho JSON và làm tròn trung vị theo cấp đến cent."""
+    """Đọc kết quả từ đúng các bảng đã xuất, làm tròn tiền tới cent khi trình bày."""
     ket_qua = bang["ket_qua"].copy()
     for cap, dong in bang["theo_cap"].iterrows():
         nhan = cap.lower().replace(" ", "_").replace("-", "_")
@@ -134,7 +126,6 @@ def _so_lieu(bang: dict) -> dict[str, object]:
 
 
 def _chay_tat_ca(cau_hinh: CauHinh) -> None:
-    """Chạy bốn giai đoạn, dùng lại kết quả trong bộ nhớ và ghi JSON cuối cùng."""
     bat_dau = perf_counter()
     tin = _chay_nap(cau_hinh)
     sach, dem = _chay_lam_sach(cau_hinh, tin)
