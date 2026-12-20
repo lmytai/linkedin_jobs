@@ -342,3 +342,4 @@ def test_nap_du_lieu_kich_thuoc_khoi_sai():
         with pytest.raises(DuLieuKhongHopLeError, match="nguyên dương"):
             NguonCsvTheoKhoi(MAU / "postings.csv", ["job_id"], n)
 
+
