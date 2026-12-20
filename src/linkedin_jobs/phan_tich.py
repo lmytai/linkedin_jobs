@@ -203,7 +203,6 @@ class PhanTichLinkedIn:
         bang["ty_le_co_luong"] = bang.so_tin_co_luong / bang.so_tin
         bang["do_phu"] = bang.so_tin_co_thong_tin_luong / bang.so_tin
         return bang
-
     
     @staticmethod
     def _quy_mo(tin, nguong, cap_so_sanh):
@@ -220,7 +219,6 @@ class PhanTichLinkedIn:
         Ngoại lệ:
             KeyError nếu thiếu cột cần dùng.
         """
-        
         co_ma = tin.dropna(subset=["company_size", "company_id"])
         bang = co_ma.groupby("company_size").agg(
             so_tin=("job_id", "size"), so_cong_ty=("company_id", "nunique")
@@ -235,7 +233,6 @@ class PhanTichLinkedIn:
             luong_trung_vi_usd_nam=("_luong", "median"),
         ).reset_index()
         return bang, luong.loc[luong["so_tin_co_luong"].ge(nguong)].reset_index(drop=True)
-
     
     @staticmethod
     def _so_sanh(bang_quy_mo: pd.DataFrame, nguong_co_luong: int) -> pd.DataFrame:
@@ -616,7 +613,6 @@ class PhanTichLinkedIn:
             "luong_quy_mo": luong_quy_mo,
         }
 
-
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     """
     Tổng hợp số tin tuyển dụng và thông tin lương theo nhóm.
@@ -632,7 +628,6 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         DuLieuKhongHopLeError: Khi thiếu cột bắt buộc, cột nhóm không hợp lệ hoặc mã tin không hợp lệ.
     """
     return PhanTichLinkedIn().tong_hop(df, theo)
-
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """
