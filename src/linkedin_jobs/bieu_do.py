@@ -154,7 +154,6 @@ class BieuDoNganh(BieuDo):
     Ngoại lệ:
         Không có khi khởi tạo.
     """
-
     def ve(self, bang: dict) -> Figure:
         """Tạo hình từ các bảng tổng hợp.
 
