@@ -39,10 +39,6 @@ nap:
   dau_ra: data/interim/linkedin_jobs.csv
 
 
-khao_sat:
-  bao_cao: notebooks/chat_luong_du_lieu.csv
-
-
 lam_sach:
   nam: 2024
   gio_moi_nam: 2080

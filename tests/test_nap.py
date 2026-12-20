@@ -222,7 +222,7 @@ def test_nap_du_lieu_tu_choi_nhan_dong_khi_khoa_trung(tmp_path, tep, khoa):
 )
 def test_cau_hinh_init_bat_loi_truoc_khi_ghi(tmp_path, muc, khoa, gia_tri):
     du_lieu = yaml.safe_load((GOC / "cau_hinh.yaml").read_text(encoding="utf-8"))
-    du_lieu[muc][khoa] = gia_tri
+    du_lieu.setdefault(muc, {})[khoa] = gia_tri
     with pytest.raises(DuLieuKhongHopLeError, match="mau.yaml"):
         CauHinh(du_lieu, Path("mau.yaml"), tmp_path)
     assert not list(tmp_path.iterdir())

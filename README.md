@@ -56,7 +56,7 @@ Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu t
 - `src/linkedin_jobs/` chứa sáu hàm công khai và các lớp dưới đây.
 - `data/raw/` chứa CSV gốc, `external/` dành cho nguồn bổ sung, `interim/` chứa bảng ghép, `processed/` chứa bảng sạch.
 - `tests/` chứa dữ liệu mẫu và các phép kiểm thử nạp, khảo sát, làm sạch, phân tích và vẽ biểu đồ. Các tệp mẫu nhỏ nằm trong `tests/du_lieu_mau/`.
-- [Notebook khảo sát](notebooks/1.0-khao-sat-ban-dau.ipynb) xem ba dòng đầu của mỗi bảng, kiểm tra khóa ghép, phân bố danh mục và khuyết tật theo cột. Notebook dùng các nhóm nghi đăng lại và dòng lương đã đối chiếu mô tả để minh họa cách xử lý. Chạy notebook để so sánh trước, sau trên cùng mã tin và xuất `notebooks/chat_luong_du_lieu.csv` theo `khao_sat.bao_cao` trong YAML. CSV ghi số dòng, mẫu số, tỷ lệ và cách đếm.
+- [Notebook khảo sát](notebooks/1.0-khao-sat-ban-dau.ipynb) trình bày mẫu của bốn bảng gốc, độ khớp của khóa ghép, phân bố danh mục và các vấn đề cần xử lý. [Notebook tổng hợp](notebooks/2.0-bao-cao-tong-hop.ipynb) trình bày số liệu sau làm sạch, các bảng kết quả và biểu đồ.
 - `ket_qua/` chứa nhật ký, JSON, tám bảng CSV và bảy hình PNG do chương trình liệt kê trong JSON.
 - `tai_lieu/` chứa báo cáo, trình chiếu và [từ điển](tai_lieu/tu_dien_du_lieu.md).
 
