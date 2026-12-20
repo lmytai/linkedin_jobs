@@ -1,5 +1,6 @@
 /.venv/
 .env
+
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
@@ -9,3 +10,4 @@ __pycache__/
 .ruff_cache/
 /.vscode/
 /.idea/
+
