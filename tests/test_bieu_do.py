@@ -113,3 +113,4 @@ def test_ve_bieu_do_quy_mo_mot_cong_ty():
     })
     hinh = BieuDoQuyMo().ve({"quy_mo": quy_mo, "luong_quy_mo": luong})
     assert hinh.axes[1].get_ylim()[1] > 70000
+
