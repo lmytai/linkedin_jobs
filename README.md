@@ -123,3 +123,4 @@ Từ 123.849 tin, còn 113.966 tin trong khoảng 24/03–20/04/2024 theo UTC. C
 Đã kiểm tra trên Windows với Python 3.14.7 trong môi trường ảo mới. `requirements.txt` là kết quả `pip freeze` của môi trường chạy và kiểm thử. Để chạy lại notebook, dùng thêm Jupyter với kernel Python có các thư viện trên.
 
 Phân tích dùng số tin, tỷ lệ và trung vị. Chương trình xuất hình PNG 200 dpi.
+
