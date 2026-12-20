@@ -9,3 +9,11 @@ __pycache__/
 .ruff_cache/
 /.vscode/
 /.idea/
+
+# Đề bài, bản làm việc và gói nộp được giữ cục bộ.
+/DoAn_CuoiKy.pdf
+/PhuLuc_Hai_Nguon_Du_Lieu.docx
+/MTH10605_*.zip
+/notebooks/LinkedIn_Phan_tich_2024.ipynb
+/notebooks/hinh_khao_sat/
+/notebooks/chat_luong_du_lieu.csv

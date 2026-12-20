@@ -1,3 +1,5 @@
+"""Kiểm thử phép ghép, cấu hình và hợp đồng chạy từ dòng lệnh."""
+
 import json
 import logging
 import os
@@ -5,30 +7,39 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
 import pandas as pd
 import pytest
 import yaml
+
 # Cho phép chạy pytest trực tiếp từ thư mục gốc.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from src.linkedin_jobs.cau_hinh import CauHinh
 from src.linkedin_jobs.lop_co_so import DuLieuKhongHopLeError
 from src.linkedin_jobs.nap import NapLinkedIn, nap_du_lieu
+
 GOC = Path(__file__).resolve().parents[1]
 MAU = GOC / "tests/du_lieu_mau"
-def test_ghep_cong_ty_giu_tin_thieu_va_khong_khop_ma(tmp_path):
-    """ kiểm tra giữ cả ba tin sau khi ghép công ty. Chỉ tin có mã công ty khớp mới nhận được quy mô."""
+
+
+@pytest.mark.parametrize("ma_thieu", [None, "   "])
+def test_ghep_cong_ty_giu_tin_thieu_va_khong_khop_ma(tmp_path, ma_thieu):
+    # Ba tin: có công ty khớp, thiếu mã và có mã không khớp.
     pd.DataFrame(
         {
             "job_id": [101, 102, 103],
-            "company_id": [10, None, 99],
+            "company_id": [10, ma_thieu, 99],
         }
     ).to_csv(tmp_path / "postings.csv", index=False)
+
     pd.DataFrame(
         {
             "company_id": [10],
             "company_size": [3],
         }
     ).to_csv(tmp_path / "companies.csv", index=False)
+
     cau_hinh_nap = {
         "postings": {
             "duong_dan": "postings.csv",
@@ -39,16 +50,19 @@ def test_ghep_cong_ty_giu_tin_thieu_va_khong_khop_ma(tmp_path):
             "cot": ["company_id", "company_size"],
         },
     }
+
     nap = NapLinkedIn(cau_hinh_nap, tmp_path)
     ket_qua = nap.ghep_cong_ty()
+
     assert ket_qua["job_id"].tolist() == [101, 102, 103]
+
     quy_mo = ket_qua.set_index("job_id")["company_size"]
     assert quy_mo.loc[101] == 3
     assert pd.isna(quy_mo.loc[102])
     assert pd.isna(quy_mo.loc[103])
+
+
 def test_nap_du_lieu_giu_mot_dong_moi_tin_va_du_nganh(tmp_path):
-    """kiểm tra có  giữ một dòng cho mỗi tin và xếp ngành theo mã không. Giữ mã ngành thiếu tên và trả danh sách
-    rỗng cho tin chưa có ngành."""
     du_lieu = {
         "postings": pd.DataFrame(
             {
@@ -75,6 +89,7 @@ def test_nap_du_lieu_giu_mot_dong_moi_tin_va_du_nganh(tmp_path):
             }
         ),
     }
+
     cau_hinh_nap = {}
     for ten, df in du_lieu.items():
         ten_tep = f"{ten}.csv"
@@ -83,8 +98,11 @@ def test_nap_du_lieu_giu_mot_dong_moi_tin_va_du_nganh(tmp_path):
             "duong_dan": ten_tep,
             "cot": df.columns.tolist(),
         }
+
     ket_qua = NapLinkedIn(cau_hinh_nap, tmp_path).doc()
+
     assert ket_qua["job_id"].tolist() == [101, 102]
+
     nganh = ket_qua.set_index("job_id")["industries"]
     assert json.loads(nganh.loc[101]) == [
         {"industry_id": 11, "industry_name": "Retail"},
@@ -92,12 +110,12 @@ def test_nap_du_lieu_giu_mot_dong_moi_tin_va_du_nganh(tmp_path):
     ]
     assert json.loads(nganh.loc[102]) == []
 
+
 def test_nap_du_lieu_doc_bon_csv_tu_thu_muc_mau(tmp_path):
-    """Đọc bốn CSV từ thư mục được truyền vào. Kiểm tra thứ tự cột, mã tin, quy mô công ty và
-    danh sách ngành sau khi ghép."""
     with open("cau_hinh.yaml", encoding="utf-8") as tep:
         cot_postings = yaml.safe_load(tep)["nap"]["postings"]["cot"]
-    # Những cột còn lại theo YAML được để trống trong mẫu. vì chưa đụng tới khi khép chỉ kt các id
+
+    # Những cột còn lại theo YAML được để trống trong mẫu.
     postings = pd.DataFrame(
         {
             "job_id": [101, 102],
@@ -148,7 +166,6 @@ def test_nap_du_lieu_doc_bon_csv_tu_thu_muc_mau(tmp_path):
 
 
 def test_nap_du_lieu_bao_loi_khi_thieu_postings(tmp_path):
-    """ kiểm tra Khi thư mục trống thiếu postings.csv, bước nạp phải báo FileNotFoundError kèm tên tệp."""
     with pytest.raises(FileNotFoundError, match=r"postings\.csv"):
         nap_du_lieu(tmp_path)
 
@@ -164,8 +181,6 @@ def test_nap_du_lieu_giao_dien_goi():
     assert all(callable(getattr(goi, ten)) for ten in goi.__all__)
 
 def test_nap_du_lieu_khoa_mo_coi_va_lien_ket_trung(caplog):
-    """Kiểm tra sáu tin sau khi ghép và số liên kết trùng, thiếu khóa hoặc không khớp được
-    ghi trong nhật ký."""
     with caplog.at_level(logging.INFO):
         tin = nap_du_lieu(MAU).set_index("job_id")
     assert list(tin.index) == [101, 102, 103, 104, 105, 106]
@@ -184,8 +199,6 @@ def test_nap_du_lieu_khoa_mo_coi_va_lien_ket_trung(caplog):
      ("mappings/industries.csv", "industry_id")],
 )
 def test_nap_du_lieu_tu_choi_nhan_dong_khi_khoa_trung(tmp_path, tep, khoa):
-    """Khi khóa của bảng tin, công ty hoặc ngành bị trùng, bước nạp phải báo lỗi kèm tên
-    khóa."""
     raw = shutil.copytree(MAU, tmp_path / "raw")
     bang = pd.read_csv(raw / tep)
     pd.concat([bang, bang.iloc[:1]]).to_csv(raw / tep, index=False)
@@ -202,19 +215,21 @@ def test_nap_du_lieu_tu_choi_nhan_dong_khi_khoa_trung(tmp_path, tep, khoa):
         ("phan_tich", "luong_min", 900000),
         ("bieu_do", "dpi", 149),
         ("bieu_do", "thu_muc_ra", "data/raw"),
+        ("khao_sat", "bao_cao", "data/raw/postings.csv"),
+        ("khao_sat", "bao_cao", "data/processed/linkedin_jobs_clean.csv"),
         ("du_an", "seed", -1),
     ],
 )
-def test_cau_hinh_bat_loi_truoc_khi_ghi(tmp_path, muc, khoa, gia_tri):
-    """Cấu hình sai phải báo lỗi kèm tên mau.yaml và để thư mục đầu ra trống."""
+def test_cau_hinh_init_bat_loi_truoc_khi_ghi(tmp_path, muc, khoa, gia_tri):
     du_lieu = yaml.safe_load((GOC / "cau_hinh.yaml").read_text(encoding="utf-8"))
     du_lieu[muc][khoa] = gia_tri
     with pytest.raises(DuLieuKhongHopLeError, match="mau.yaml"):
         CauHinh(du_lieu, Path("mau.yaml"), tmp_path)
     assert not list(tmp_path.iterdir())
 
+
 @pytest.fixture
-def du_an_nho(tmp_path):
+def du_an_nho(tmp_path: Path) -> Path:
     """Dựng một bản độc lập, chỉ có mã và bốn nguồn mẫu."""
     shutil.copy(GOC / "chay.py", tmp_path)
     shutil.copytree(GOC / "src", tmp_path / "src", ignore=shutil.ignore_patterns("__pycache__"))
@@ -226,7 +241,8 @@ def du_an_nho(tmp_path):
     return tmp_path
 
 
-def _chay(goc, buoc):
+def _chay(goc: Path, buoc: str) -> subprocess.CompletedProcess[str]:
+    """Gọi CLI trong thư mục thử và thu đầu ra để kiểm tra thông báo."""
     return subprocess.run(
         [sys.executable, "chay.py", "--giai-doan", buoc, "--cau-hinh", "mau.yaml"],
         cwd=goc, capture_output=True, text=True, encoding="utf-8", timeout=120,
@@ -235,8 +251,6 @@ def _chay(goc, buoc):
 
 
 def test_lam_sach_chon_nam_theo_yaml(du_an_nho):
-    """kiểm tra bước làm sạch phải báo lỗi khi thiếu tin năm 2023. Khi đổi tin 101 sang năm đó theo
-    UTC, kết quả chỉ còn tin 101."""
     tep = du_an_nho / "mau.yaml"
     cfg = yaml.safe_load(tep.read_text(encoding="utf-8"))
     cfg["lam_sach"]["nam"] = 2023
@@ -258,9 +272,7 @@ def test_lam_sach_chon_nam_theo_yaml(du_an_nho):
     assert pd.to_datetime(sach["listed_at"], utc=True).dt.year.tolist() == [2023]
 
 
-def test_chay_tat_ca_tu_thu_muc_trong(du_an_nho):
-    """kiểm tra thứ tự bốn giai đoạn, nội dung CSV gốc, nhật ký, số liệu tóm tắt và các tệp
-    đầu ra gồm bảy hình và tám bảng."""
+def test_main_chay_tat_ca_tu_thu_muc_trong(du_an_nho):
     goc = du_an_nho
     raw = goc / "data/raw"
     truoc = {tep: tep.read_bytes() for tep in raw.rglob("*.csv")}
@@ -287,9 +299,7 @@ def test_chay_tat_ca_tu_thu_muc_trong(du_an_nho):
         assert all((goc / ten).stat().st_size > 0 for ten in tom_tat[khoa])
 
 
-def test_chay_thieu_cot_neu_ro_tep_va_khong_in_truy_vet(du_an_nho):
-    """kiểm tra khi thiếu job_id, bước nạp phải báo rõ tệp và cột, không in Traceback và không tạo tệp
-    tóm tắt."""
+def test_main_thieu_cot_neu_ro_tep_va_khong_in_truy_vet(du_an_nho):
     tep = du_an_nho / "data/raw/postings.csv"
     pd.read_csv(tep).drop(columns="job_id").to_csv(tep, index=False)
     lan_chay = _chay(du_an_nho, "nap")
@@ -300,7 +310,6 @@ def test_chay_thieu_cot_neu_ro_tep_va_khong_in_truy_vet(du_an_nho):
 
 
 def test_nap_du_lieu_hai_nguon_doc_cung_ket_qua():
-    """kiểm tra 2 cấch dọc có cho cùng kết qua không ."""
     from src.linkedin_jobs.nap import NguonCsv, NguonCsvTheoKhoi
     cot = ["job_id", "company_id", "title"]
     tep = MAU / "postings.csv"
@@ -310,9 +319,8 @@ def test_nap_du_lieu_hai_nguon_doc_cung_ket_qua():
 
 
 def test_nap_du_lieu_dung_nguon_duoc_truyen_vao(tmp_path):
-    """Ghép đúng quy mô công ty, đọc mỗi nguồn được truyền vào đúng một lần và giữ thư mục
-    tạm trống."""
     from src.linkedin_jobs.lop_co_so import NguonDuLieu
+
     class NguonMau(NguonDuLieu):
         def __init__(self, bang):
             self.bang = bang
@@ -335,10 +343,7 @@ def test_nap_du_lieu_dung_nguon_duoc_truyen_vao(tmp_path):
 
 
 def test_nap_du_lieu_kich_thuoc_khoi_sai():
-    """Khi tạo nguồn CSV, từ chối các kích thước khối 0, -1, True và 1.5 với thông báo yêu
-    cầu số nguyên dương."""
     from src.linkedin_jobs.nap import NguonCsvTheoKhoi
     for n in [0, -1, True, 1.5]:
         with pytest.raises(DuLieuKhongHopLeError, match="nguyên dương"):
             NguonCsvTheoKhoi(MAU / "postings.csv", ["job_id"], n)
-

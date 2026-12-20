@@ -1,0 +1,348 @@
+% !TeX program = xelatex
+% Chạy từ thư mục tai_lieu. Ảnh lấy từ ../ket_qua/hinh.
+% Biên dịch hai lượt với XeLaTeX, hoặc một lệnh tectonic BAO_CAO.tex.
+\documentclass[a4paper,12pt]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf, ItalicFont=lmroman10-italic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf, ItalicFont=lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
+\usepackage{xcolor,graphicx,booktabs,tabularx,array,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode,colorlinks,linkcolor=Navy,urlcolor=Teal]{hyperref}
+\definecolor{Navy}{HTML}{16394E}
+\definecolor{Teal}{HTML}{006C62}
+\definecolor{Pale}{HTML}{EBF4F2}
+\definecolor{Muted}{HTML}{465C67}
+
+\graphicspath{{../ket_qua/hinh/}{ket_qua/hinh/}}
+\hypersetup{pdftitle={Tin tuyển dụng và mức lương trên LinkedIn},
+  pdfauthor={Nhóm 13, lớp 24TTH},pdflang={vi}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{Muted} MTH10605 \enspace / \enspace PYTHON CHO KHOA HỌC DỮ LIỆU}
+\fancyhead[R]{\small\sffamily\color{Muted} NHÓM 13}
+\fancyfoot[R]{\sffamily\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\linespread{1.04}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\setcounter{tocdepth}{1}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\muc}[1]{\section[#1]{\color{Navy}\sffamily #1}}
+\newcommand{\tieu}[1]{\subsection[#1]{\color{Teal}\sffamily #1}}
+\newcommand{\noteband}[1]{%
+  \par\noindent\colorbox{Pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\raggedright #1}}\par}
+\newcommand{\chart}[3]{%
+  \begin{figure}[!ht]\centering
+    \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}}
+\newcommand{\fullname}{Tin tuyển dụng và mức lương trên LinkedIn}
+\newcommand{\course}{Python cho Khoa học Dữ liệu}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\small TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN, ĐHQG-HCM\par
+KHOA TOÁN -- TIN HỌC\par}
+\vspace{24mm}
+{\color{Teal}\sffamily\bfseries BÁO CÁO ĐỒ ÁN CUỐI KỲ\par}
+\vspace{4mm}
+{\color{Navy}\sffamily\bfseries\fontsize{31}{36}\selectfont \fullname\par}
+\vspace{5mm}
+{\large Phân tích theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp\par}
+\vspace{8mm}
+{\color{Teal}\rule{\linewidth}{1.2pt}}\par
+\vspace{5mm}
+\begin{tabular}{@{}ll@{}}
+\textbf{Học phần} & MTH10605 -- \course\\
+\textbf{Giảng viên} & Hà Minh Tuấn\\
+\textbf{Lớp / nhóm} & 24TTH / 13\\
+
+\end{tabular}
+
+\vspace{14mm}
+\begin{tabularx}{.83\linewidth}{@{}Yr@{}}
+\toprule
+\textbf{Thành viên} & \textbf{MSSV}\\
+\midrule
+Lê Mỹ Tài & 24110235\\
+Châu Hữu Lợi & 24110199\\
+Nguyễn Hoàng Phúc & 24110223\\
+Đỗ Thành Kiên & 24110192\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\sffamily\small\color{Muted} LinkedIn Job Postings, phiên bản 13 \quad / \quad Mẫu tin từ 24/03 đến 20/04/2024}
+\end{titlepage}
+
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\muc{Câu hỏi phân tích}
+\noteband{\textbf{Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?}}
+
+Trong mẫu LinkedIn, nhóm tìm được 6.334 tin Entry level trong ngành Hospitals and Health Care. Chỉ 1.227 tin trong số đó có mức lương đủ điều kiện so sánh. Vì vậy, khi so sánh các ngành, nhóm ghi rõ cả số tin tuyển dụng lẫn số tin dùng để tính lương trung vị.
+
+Đơn vị phân tích là một tin tuyển dụng, nhận diện bằng \code{job\_id}. Nhóm đếm tin theo ngành và cấp kinh nghiệm, rồi so sánh các mã quy mô trong cùng ngành và cấp. Trung vị được tính trên lương năm bằng USD đủ điều kiện. Tin thiếu lương vẫn được tính khi mô tả số tin tuyển dụng.
+
+\tieu{Kết quả tóm tắt}
+Trong 113.966 tin sau làm sạch, có 33.548 tin đủ điều kiện tính trung vị. Trung vị của 33.548 mức lương này là \textbf{83.200 USD/năm}. Hospitals and Health Care dẫn đầu về số tin với 15.832 tin. Xét toàn mẫu, trung vị lương của Mid-Senior level là 108.316 USD/năm, cao hơn mức 53.004,40 USD/năm của Entry level. Trong nhóm biết quy mô, mã 7 đóng góp 36,82\% số tin và chiếm 9,00\% số công ty.
+
+\begingroup
+\setlength{\parskip}{2pt}
+\tableofcontents
+\endgroup
+
+\clearpage
+\muc{Dữ liệu và cách hợp nhất}
+Nhóm sử dụng \emph{LinkedIn Job Postings (2023--2024)} của Arsh Koneru và cộng sự, \href{https://www.kaggle.com/datasets/arshkon/linkedin-job-postings/versions/13}{phiên bản 13 trên Kaggle}. Bộ dữ liệu được phân phối theo giấy phép \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. Các bảng phái sinh giữ giấy phép này. Đường dẫn, kích thước và SHA-256 của từng tệp gốc được ghi trong \code{CACH\_LAY\_DU\_LIEU.md}.
+
+\begin{table}[!ht]
+\centering
+\caption{Bốn bảng đầu vào trước khi chọn cột}
+\label{tab:raw}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}
+\toprule
+\textbf{Bảng} & \textbf{Dòng} & \textbf{Cột} & \textbf{Vai trò và khóa ghép}\\
+\midrule
+\code{postings} & 123.849 & 31 & Tin gốc, nhận diện qua \code{job\_id}, nối với công ty qua \code{company\_id}.\\
+\code{job\_industries} & 164.808 & 2 & Liên kết \code{job\_id} và \code{industry\_id}.\\
+\code{industries} & 422 & 2 & Tra tên ngành theo \code{industry\_id}.\\
+\code{companies} & 24.473 & 10 & Tra mã quy mô theo \code{company\_id}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\tieu{Giữ một dòng cho mỗi tin}
+Chương trình ghép trái với bảng công ty để bổ sung \code{company\_size}. Ở nhánh ngành, chương trình tra tên cho từng liên kết rồi gom các nhãn ngành về một dòng theo \code{job\_id}. Bảng hợp nhất giữ nguyên 123.849 dòng của bảng tin. Khi phân tích theo ngành, một tin có thể xuất hiện ở nhiều nhóm, nhưng chỉ được đếm một lần trong mỗi ngành.
+
+Có 5.845 trên 164.808 liên kết không có tin tương ứng (3,55\%). Có 1.436 trên 123.849 tin không có liên kết ngành (1,16\%). Ngoài ra, 100 liên kết có mã ngành khớp nhưng thiếu tên ngành. Chương trình vẫn dùng các tin còn hợp lệ khi đếm toàn mẫu và chỉ dùng nhãn có tên khi đếm theo ngành.
+
+\tieu{Các biến dùng để so sánh}
+Thời điểm đăng \code{listed\_time} được đọc theo mili giây Unix và chuyển sang UTC. Tin được giữ lại nằm trong khoảng 24/03--20/04/2024. Cấp kinh nghiệm lấy từ \code{formatted\_experience\_level}. Quy mô dùng mã 1--7 theo dữ liệu nguồn. Các mã này biểu thị nhóm quy mô, nên báo cáo không diễn giải chúng như số nhân viên.
+
+Ba cột \code{min\_salary}, \code{med\_salary} và \code{max\_salary} ghi mức theo kỳ \code{pay\_period}. Chương trình dùng \code{normalized\_salary} để so sánh theo năm và \code{currency} để chọn tin ghi USD.
+
+\clearpage
+\muc{Khuyết tật và cách làm sạch}
+Notebook \code{1.0-khao-sat-ban-dau.ipynb} khảo sát ô thiếu, giá trị lặp, lỗi kiểu và giá trị cần chuẩn hóa theo từng cột. Tệp xuất \code{chat\_luong\_du\_lieu.csv} ghi số dòng, mẫu số, tỷ lệ và quy tắc của mỗi phép kiểm. Một tin có thể xuất hiện trong nhiều phép kiểm.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Bản ghi bị loại, tính trên 123.849 tin sau ghép}
+\begin{tabularx}{\linewidth}{@{}Yrrl@{}}
+\toprule
+\textbf{Vấn đề} & \textbf{Trước} & \textbf{Tỷ lệ} & \textbf{Sau xử lý}\\
+\midrule
+Thiếu mã hoặc tên công ty & 1.719 & 1,39\% & 0\\
+Nghi đăng lặp, số dòng dư & 8.164 & 6,59\% & 0 theo quy tắc\\
+\midrule
+\textbf{Tổng số tin bị loại} & \textbf{9.883} & \textbf{7,98\%} & \textbf{113.966 tin còn lại}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quy tắc phát hiện đăng lặp áp dụng cho các tin có đủ mã công ty, chức danh, địa điểm và tập mã ngành. Trong mỗi nhóm, nếu có tin ghi rõ cấp thì loại bản thiếu cấp. Với từng cấp còn lại, chương trình giữ tin mới nhất và ưu tiên \code{job\_id} lớn hơn khi trùng thời điểm.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Thay đổi trên cùng 113.966 tin được giữ lại}
+\begin{tabularx}{\linewidth}{@{}YrrY@{}}
+\toprule
+\textbf{Phép kiểm} & \textbf{Trước} & \textbf{Sau} & \textbf{Cách xử lý}\\
+\midrule
+Thiếu cấp kinh nghiệm & 25.847 (22,68\%) & 0 & Gắn nhãn \emph{Not specified}.\\
+Thiếu \code{med\_salary} & 108.126 (94,88\%) & 79.886 (70,10\%) & Điền 28.240 ô bằng mức đại diện.\\
+Thiếu mã quy mô & 4.674 (4,10\%) & 4.674 (4,10\%) & Giữ tin, bỏ qua khi so theo mã.\\
+Sai kỳ lương đã xác minh & 2 (0,0018\%) & 0 & Sửa thành \code{HOURLY}.\\
+Hai cận cùng 1 USD đã xác minh & 1 (0,0009\%) & 0 & Xóa mức lương, giữ tin.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chương trình điền mức lương đại diện bằng trung điểm của hai cận hoặc cận duy nhất có sẵn. Hai lỗi kỳ lương được sửa sau khi đối chiếu mô tả tin. Chẳng hạn, tin \code{3894904665} ghi 14,50--15,25 USD/giờ. Trung điểm 14,875 nhân với 2.080 giờ cho 30.940 USD/năm. Với tin \code{3891257272}, mô tả có nhiều mức theo bang nên nhóm bỏ giá trị lương sai và giữ bản ghi. Hai thống kê về \code{med\_salary} được đối chiếu trên cùng tập tin để tránh nhầm tác động của việc điền ô với tác động của việc loại dòng.
+ 
+\noteband{\textbf{Lỗi kiểu và lọc mẫu lương.} Chương trình kiểm tra ngày và các cột số, ghi nhận 0 lỗi kiểu ở lần chạy này. Mức lương ngoài khoảng 15.000--500.000 USD/năm bị loại khỏi phép tính trung vị. Các tin đó vẫn được tính vào số tin.}
+
+\clearpage
+\muc{Thiết kế lớp}
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=Teal!65,fill=Pale,rounded corners=2pt,
+    align=center,minimum height=10mm,text width=4.1cm,font=\small\sffamily},
+  base/.style={box,fill=Navy,text=white,draw=Navy},
+  rel/.style={font=\scriptsize\sffamily,text=Teal,fill=white,inner sep=1.5pt},
+  inherit/.style={-{Triangle[open,length=3mm,width=3mm]},draw=Teal,thick},
+  contains/.style={{Diamond[fill=Teal,length=3mm]}-,draw=Teal,thick},
+  uses/.style={-{Latex},draw=Teal,thick}
+]
+\node[base] (nguon) at (0,0) {\textbf{NguonDuLieu}\\Lớp trừu tượng};
+\node[box] (csv) at (-2.65,-2) {NguonCsv\\Đọc bảng nhỏ};
+\node[box] (chunks) at (2.65,-2) {NguonCsvTheoKhoi\\Đọc theo khối};
+\node[box] (nap) at (0,-4) {NapLinkedIn\\Ghép bốn bảng};
+\draw[inherit] (csv.north) -- (nguon.south west) node[rel,midway,above left] {kế thừa};
+\draw[inherit] (chunks.north) -- (nguon.south east) node[rel,midway,above right] {kế thừa};
+\draw[contains] (nap.north west) -- (csv.south);
+\draw[contains] (nap.north east) -- (chunks.south);
+\node[rel] at (0,-3) {chứa các nguồn đọc};
+\node[box] (pt) at (-5.05,-7) {\textbf{PhanTichLinkedIn}\\Tạo các bảng tổng hợp};
+\node[box] (ve) at (0,-7) {VeBieuDoLinkedIn\\Điều phối và lưu hình};
+\node[box] (children) at (5.05,-7) {Bảy lớp biểu đồ\\Mỗi lớp vẽ một hình};
+\node[base] (bieu) at (5.05,-5) {\textbf{BieuDo}\\Lớp trừu tượng};
+\draw[contains] (ve.west) -- (pt.east) node[rel,midway,above] {chứa};
+\draw[uses] (ve.east) -- (children.west) node[rel,midway,above] {gọi};
+\draw[inherit] (children.north) -- (bieu.south) node[rel,midway,left] {kế thừa};
+\end{tikzpicture}
+\caption{Các quan hệ kế thừa, chứa và sử dụng trong chương trình}
+\label{fig:classes}
+\end{figure}
+
+\tieu{Kế thừa cho các lớp có cùng giao diện}
+\code{NguonDuLieu} yêu cầu hai lớp con cung cấp \code{doc()}. \code{NguonCsvTheoKhoi} đọc bảng tin theo từng khối 10.000 dòng để giảm tải khi đọc. Bảng cuối vẫn cần đủ bộ nhớ để ghép. \code{NguonCsv} đọc các bảng nhỏ. \code{NapLinkedIn} sử dụng hai cách đọc qua cùng một giao diện. Tương tự, bảy lớp con của \code{BieuDo} triển khai \code{ve()} theo từng dạng hình.
+
+\tieu{Quan hệ chứa để dùng chung dữ liệu và quy tắc}
+\code{NapLinkedIn} giữ các đối tượng nguồn đọc. \code{VeBieuDoLinkedIn} nhận đối tượng \code{PhanTichLinkedIn} và có thể vẽ trực tiếp từ bảng đã tổng hợp. Khi chạy toàn bộ, chương trình dùng lại bảng đó để xuất CSV và vẽ hình, giúp các đầu ra thống nhất về ngưỡng mẫu.
+
+\noteband{\textbf{Luồng xử lý.} \code{chay.py} lần lượt nạp, làm sạch, phân tích và vẽ. \code{CauHinh} đọc YAML. \code{LamSachLinkedIn} chuẩn hóa bảng đã ghép. Chương trình dùng \code{DuLieuKhongHopLeError} để báo lỗi dữ liệu.}
+
+\clearpage
+\muc{Kết quả phân tích}
+\tieu{Ngành đăng nhiều tin và ngành có lương cao}
+\chart{01_nganh.png}{Số tin tuyển dụng và tỷ lệ tin ghi lương theo ngành. Nét đứt là tỷ lệ của toàn mẫu.}{fig:industry}
+
+Hospitals and Health Care có 15.832 tin, nhiều nhất trong mẫu. Tuy vậy, chỉ 3.868 tin trong ngành có thông tin lương (24,43\%), và 3.807 tin đủ điều kiện tính trung vị. Trong nhóm Entry level của ngành, 1.227 trên 6.334 tin có lương hợp lệ (19,37\%), với trung vị 52.416 USD/năm. Đây là số liệu tham khảo cho phần tin công bố lương và đạt điều kiện phân tích.
+
+\begin{table}[!ht]
+\centering
+\caption{Số tin và trung vị lương của ba ngành từ bảng \code{b4\_nganh.csv}}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Ngành} & \textbf{Số tin} & \textbf{Lương hợp lệ} & \textbf{Trung vị (USD/năm)}\\
+\midrule
+Hospitals and Health Care & 15.832 & 3.807 & 83.200\\
+Retail & 10.201 & 1.843 & 41.600\\
+IT Services and IT Consulting & 9.506 & 2.287 & 115.000\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Retail đăng nhiều hơn IT Services and IT Consulting 695 tin, nhưng trung vị quan sát thấp hơn 73.400 USD/năm. Số tin và trung vị giúp trả lời hai câu hỏi khác nhau khi chọn ngành. Vì một tin có thể gắn nhiều ngành, tổng số tin qua các ngành có thể lớn hơn số tin duy nhất.
+
+\clearpage
+\tieu{Lương theo cấp kinh nghiệm}
+\chart{04_phan_bo.png}{Phân bố lương năm của sáu cấp kinh nghiệm đã xác định.}{fig:experience}
+
+Trong hai nhóm có nhiều tin nhất, Entry level có trung vị 53.004,40 USD/năm, còn Mid-Senior level đạt 108.316 USD/năm. Trong phần mẫu có lương hợp lệ, trung vị của Mid-Senior cao gấp khoảng 2,04 lần Entry level. Tỷ lệ có lương hợp lệ là 25,16\% ở Entry level và 31,30\% ở Mid-Senior level. Sự khác nhau về tỷ lệ này cần được cân nhắc khi so sánh.
+
+\begin{table}[!ht]
+\centering
+\caption{Số tin và lương theo cấp, trích bảng \code{b8\_kinh\_nghiem.csv}}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Cấp} & \textbf{Số tin} & \textbf{Lương hợp lệ} & \textbf{Trung vị (USD/năm)}\\
+\midrule
+Entry level & 33.812 & 8.506 & 53.004,40\\
+Mid-Senior level & 38.934 & 12.187 & 108.316\\
+Executive & 1.168 & 362 & 190.000\\
+Chưa rõ cấp & 25.847 & 7.290 & 79.613,50\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Biểu đồ hộp cho thấy các khoảng giữa của một số cấp liền kề vẫn chồng lên nhau. Do đó, biết cấp kinh nghiệm mới cho một mốc tham chiếu, còn mức của từng tin có thể khác đáng kể. Nhóm Executive có trung vị cao nhất trong sáu cấp, nhưng chỉ dựa trên 362 mức lương hợp lệ. Bảng tổng hợp giữ riêng 25.847 tin chưa rõ cấp để phản ánh đầy đủ mẫu.
+
+\clearpage
+\tieu{Số tin và lương theo quy mô doanh nghiệp}
+\chart{06_quy_mo.png}{Tỷ trọng công ty, tỷ trọng tin và trung vị lương theo mã quy mô. Mẫu số ở khung bên trái chỉ gồm các tin và công ty biết quy mô.}{fig:size}
+
+Mã 7 chiếm 9,00\% số công ty biết quy mô nhưng đóng góp 36,82\% số tin trong nhóm này. Mã 7 có 40.239 tin từ 1.953 công ty, trung bình 20,60 tin/công ty. Mã 1 có 8.616 tin từ 4.348 công ty, tương đương 1,98 tin/công ty. Các tỷ lệ mô tả số tin đã đăng trên LinkedIn trong thời gian quan sát.
+
+Để so lương, nhóm giữ cố định ngành và cấp kinh nghiệm, sau đó tìm khoảng cách giữa trung vị cao nhất và thấp nhất trong những mã đủ mẫu. Với ngưỡng 30 tin có lương hợp lệ mỗi mã, 57 tổ hợp ngành và cấp có ít nhất hai mã để đối chiếu. Chênh lệch lớn nhất thuộc Mid-Senior level trong ngành Technology, Information and Internet. Mã 7 đạt 196.012,50 USD/năm trên 36 tin, còn mã 1 đạt 125.000 USD/năm trên 31 tin. Khoảng cách là 71.012,50 USD/năm.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Ảnh hưởng của ngưỡng mẫu tới phép so sánh quy mô}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\textbf{Số tin có lương tối thiểu mỗi mã} & \textbf{Tổ hợp đủ mẫu} & \textbf{Chênh lệch lớn nhất (USD/năm)}\\
+\midrule
+20 & 103 & 86.012,50\\
+30 & 57 & 71.012,50\\
+50 & 29 & 47.500\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi nâng ngưỡng lên 50, cả hai mã trong phép so sánh trên đều thiếu quan sát. Tổ hợp có chênh lệch lớn nhất chuyển sang Financial Services ở nhóm chưa rõ cấp. Vì vậy, kết quả lớn nhất cần được đọc cùng số quan sát và ngưỡng đã chọn.
+
+\clearpage
+\muc{Kiểm chứng và tái lập}
+\begin{table}[!ht]
+\centering
+\caption{Các trường hợp dùng để kiểm chứng kết quả}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}Y@{}}
+\toprule
+\textbf{Phần kiểm thử} & \textbf{Điều cần kiểm chứng}\\
+\midrule
+Nạp dữ liệu & Ghép đúng khóa và giữ một dòng cho mỗi tin. Tệp thiếu cột bắt buộc phải báo lỗi rõ ràng.\\
+Làm sạch & Bỏ dòng trùng, giữ các cấp kinh nghiệm khác nhau và kiểm tra mốc đổi năm theo UTC. Dữ liệu rỗng hoặc sai cấu trúc phải báo lỗi.\\
+Phân tích & Kiểm tra biên lương, ngưỡng mẫu tối thiểu và việc đếm tin theo ngành. Dùng bảng nhỏ để đối chiếu trung vị với giá trị tính tay.\\
+Vẽ và chạy toàn bộ & Xuất đủ bảy ảnh PNG. Mẫu tích hợp có sáu tin gốc, còn năm tin sạch và cho trung vị 85.000 USD/năm.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bộ kiểm thử gồm 82 ca và đã chạy thành công trên Windows với Python 3.14.7. Trong mẫu \code{ky\_luong.csv}, hai dòng giống nhau còn một dòng sau làm sạch. Kiểm thử đối chiếu nhãn kỳ lương đã sửa, mức 30.940 USD/năm và số dòng bị loại.
+
+\tieu{Đối chiếu trên bộ dữ liệu thật}
+Sau khi loại 1.719 dòng thiếu thông tin công ty và 8.164 dòng nghi đăng lặp, số tin giảm từ 123.849 xuống 113.966. Bảng theo cấp kinh nghiệm cũng cộng về đúng số này khi tính cả nhóm chưa rõ cấp.
+
+Có 34.080 tin có ít nhất một mức lương (29,90\% số tin sạch). Trong đó, 33.548 tin có lương năm bằng USD trong khoảng 15.000--500.000 USD/năm (29,44\% số tin sạch). Trong 532 tin có ghi lương nhưng bị loại khỏi phép tính, 13 tin ghi mức lương bằng tiền tệ khác USD và 519 tin có lương năm USD nằm ngoài khoảng trên. Trung vị 83.200 USD/năm được tính từ 33.548 quan sát này.
+
+\tieu{Cách chạy lại}
+Sau khi đặt bốn tệp dữ liệu đúng đường dẫn và cài phiên bản thư viện trong \code{requirements.txt}, chạy từ thư mục gốc của đồ án.
+
+\begin{verbatim}
+python -m pytest -q tests
+python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
+\end{verbatim}
+
+Chương trình ghi tám bảng, bảy hình, nhật ký và \code{tom\_tat.json} trong \code{ket\_qua/}. Báo cáo dùng ngưỡng 30 và cấu hình năm 2024. Thay đổi cấu hình sẽ tạo một lần phân tích khác.
+
+\clearpage
+\muc{Giới hạn của kết quả}
+\textbf{Khoảng thời gian và phạm vi.} Dữ liệu sạch chỉ bao phủ từ 24/03 đến 20/04/2024 theo UTC. Kết quả mô tả mẫu tin này. Số tin đăng cũng không cho biết số người được tuyển, vì một tin có thể tuyển nhiều vị trí hoặc kết thúc mà chưa tuyển được ai.
+
+\textbf{Mức lương chỉ quan sát được trên một phần mẫu.} Tỷ lệ có lương hợp lệ là 29,44\% và thay đổi giữa các nhóm. Nếu xác suất công bố lương có liên quan đến mức trả, trung vị quan sát có thể lệch so với trung vị của toàn bộ tin. Mức đăng tuyển cũng có thể khác với mức trong hợp đồng.
+
+\textbf{Phép so sánh còn chịu ảnh hưởng của cơ cấu mẫu.} Giữ cố định ngành và cấp giúp so sánh các mã quy mô trong nhóm tương đồng hơn, nhưng địa điểm và chuyên môn vẫn có thể khác. Chênh lệch trung vị chưa đủ để kết luận quy mô doanh nghiệp gây ra chênh lệch lương.
+
+\textbf{Quy tắc nhận diện trùng có thể gộp nhầm.} Hai vị trí khác nhau đôi khi có cùng công ty, chức danh, địa điểm và tập ngành. Ngược lại, một tin đăng lại với chức danh đã sửa có thể thoát quy tắc lọc. Số tin theo ngành do đó phụ thuộc vào cách định nghĩa bản ghi trùng.
+
+\muc{Phân công và lịch sử làm việc}
+\begin{table}[!ht]
+\centering
+\caption{Thông tin nhóm, đối chiếu với \code{PHAN\_CONG.md}}
+\begin{tabularx}{\linewidth}{@{}llYr@{}}
+\toprule
+\textbf{MSSV} & \textbf{Họ tên} & \textbf{Mô-đun và lớp phụ trách} & \textbf{Số commit}\\
+\midrule
+24110235 & Lê Mỹ Tài & Khảo sát, nạp và làm sạch dữ liệu, cấu hình, báo cáo và slide & 22\\
+24110199 & Châu Hữu Lợi & Khảo sát, kiểm thử nạp và làm sạch, biểu đồ, báo cáo và slide & 22\\
+24110223 & Nguyễn Hoàng Phúc & Phân tích, biểu đồ, kiểm thử và tích hợp chương trình & 29\\
+24110192 & Đỗ Thành Kiên & Cấu hình, phân tích, biểu đồ, kiểm thử và tích hợp chương trình & 25\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm đếm commit của từng thành viên trên các nhánh GitHub bằng \code{git shortlog -sn --all}. Hai tên tác giả \code{lmytai} và \code{Le My Tai} cùng thuộc về Lê Mỹ Tài.
+
+\end{document}

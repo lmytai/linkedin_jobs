@@ -39,6 +39,10 @@ nap:
   dau_ra: data/interim/linkedin_jobs.csv
 
 
+khao_sat:
+  bao_cao: notebooks/chat_luong_du_lieu.csv
+
+
 lam_sach:
   nam: 2024
   gio_moi_nam: 2080
@@ -55,6 +59,7 @@ lam_sach:
   bo_luong_sai:
     - [3891257272, 1, 1]
   dau_ra: data/processed/linkedin_jobs_clean.csv
+
 
 nhat_ky: ket_qua/nhat_ky.log
 
@@ -100,4 +105,5 @@ du_an:
     - "24110192"  # Đỗ Thành Kiên
   cau_hoi: "Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?"
   seed: 2026
+
 tom_tat: ket_qua/tom_tat.json

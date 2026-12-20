@@ -1,14 +1,20 @@
+"""Vẽ bảy biểu đồ từ các bảng phân tích và xuất PNG theo cấu hình."""
+
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from matplotlib import colormaps
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
+
 from .cau_hinh import CauHinh
 from .lop_co_so import DuLieuKhongHopLeError
 from .phan_tich import CAP, LUONG, NGANH, PhanTichLinkedIn
+
 
 XANH = "#215F96"
 LUC = "#00796C"
@@ -23,52 +29,45 @@ MAU_CAP = {
     "Not specified": "#DBE2E9",
 }
 
+
 class BieuDo(ABC):
-    """Cài đặt chung cho các biểu đồ."""
+    """Giao diện chung cho các hình thống kê.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Lớp nền để bộ điều phối gọi cùng phương thức ve.
+    Ngoại lệ:
+        TypeError khi khởi tạo lớp trừu tượng.
+    """
 
     @abstractmethod
     def ve(self, bang: dict) -> Figure:
-        """
-        Định nghĩa phương thức chung để vẽ biểu đồ từ bảng thống kê.
-    
+        """Tạo hình từ bảng tổng hợp.
+
         Tham số:
-            bang (dict): chứa các bảng thống kê và
-                tham số phân tích cần thiết để tạo biểu đồ.
-    
+            bang: số liệu và tham số đã tính.
         Trả về:
-            Figure: Đối tượng hình của Matplotlib để sử dụng và lưu thành tệp ảnh.
-    
+            Figure để bộ điều phối lưu.
         Ngoại lệ:
-            KeyError: Khi dict thiếu khóa dữ liệu cần thiết cho việc vẽ biểu đồ.
+            KeyError khi thiếu bảng đầu vào.
         """
-        
+
+
 def _so(gia_tri: float) -> str:
-    """Định dạng số với 0 chữ số thập phân và dấu chấm ngăn cách hàng nghìn."""
+    """Định dạng số nguyên hiển thị, dùng dấu chấm để tách hàng nghìn."""
     return f"{gia_tri:,.0f}".replace(",", ".")
-    
-    
+
+
 def _ty_le(gia_tri: float) -> str:
-    """Đổi tỷ lệ sang phần trăm với một chữ số thập phân và dấu phẩy."""
+    """Đổi tỷ lệ từ 0 đến 1 thành phần trăm với một chữ số thập phân."""
     return f"{gia_tri:.1%}".replace(".", ",")
 
-def _tao_hinh(tieu_de: str, ghi_chu: str, so_cot: int = 1, cao: float = 6):
-    """
-    Tạo khung hình và thiết lập định dạng chung cho các biểu đồ.
 
-    Tham số:
-        tieu_de (str): Tiêu đề chính của hình.
-        ghi_chu (str): Nội dung ghi chú hiển thị bên dưới hình.
-        so_cot (int): Số cột biểu đồ cần tạo, mặc định là 1.
-        cao (float): Chiều cao của hình tính bằng inch, mặc định là 6.
-
-    Trả về:
-        tuple: Gồm hai thành phần:
-            - hinh (Figure): Đối tượng hình của Matplotlib.
-            - cac_truc (np.ndarray): Mảng chứa các trục biểu đồ đã được định dạng.
-
-    Ngoại lệ:
-        ValueError: Khi số cột hoặc kích thước hình không hợp lệ.
-    """
+def _tao_hinh(
+    tieu_de: str, ghi_chu: str, so_cot: int = 1, cao: float = 6
+) -> tuple[Figure, np.ndarray]:
+    """Tạo hình cùng các trục có chung bố cục, tiêu đề và chú thích."""
     hinh = Figure(figsize=(12, cao), layout="constrained")
     hinh.get_layout_engine().set(w_pad=0.12, h_pad=0.12)
     hinh.suptitle(tieu_de, fontsize=17, weight="bold", color="#15334B")
@@ -80,42 +79,27 @@ def _tao_hinh(tieu_de: str, ghi_chu: str, so_cot: int = 1, cao: float = 6):
         truc.tick_params(labelsize=11, colors="#263F55", length=0, pad=6)
     return hinh, cac_truc
 
-def _thieu_du_lieu(truc):
-    """
-    Hiển thị thông báo khi không đủ dữ liệu để vẽ biểu đồ.
 
-    Tham số:
-        truc (Axes): Đối tượng trục biểu đồ của Matplotlib cần hiển thị thông báo thiếu dữ liệu.
-
-    Trả về:
-        None: Không trả về giá trị, chỉ thay đổi nội dung hiển thị trên trục biểu đồ.
-
-    Ngoại lệ:
-        Không có ngoại lệ được xử lý riêng trong hàm.
-    """
+def _thieu_du_lieu(truc: Axes) -> None:
+    """Ẩn trục và hiển thị thông báo khi nhóm không đủ dữ liệu để vẽ."""
     truc.set_axis_off()
     truc.text(0.5, 0.5, "Chưa đủ dữ liệu để so sánh", transform=truc.transAxes, ha="center")
 
 
-def _ban_do_nhiet(gia_tri, so_mau, tieu_de, ghi_chu, dinh_dang):
-    """
-    Vẽ bản đồ nhiệt, ghi giá trị và số mẫu trên từng ô có dữ liệu.
-    
-    Tham số:
-        gia_tri: bảng giá trị dùng để tô màu các ô.
-        so_mau: bảng số mẫu tương ứng với từng ô trong gia_tri.
-        tieu_de: tiêu đề của hình.
-        ghi_chu: ghi chú hiển thị trên hình.
-        dinh_dang: hàm chuyển giá trị của ô thành chuỗi hiển thị.
-    Trả về:
-        Hình bản đồ nhiệt, hoặc hình có thông báo thiếu dữ liệu
-        nếu bảng rỗng hay tất cả các giá trị đều bị thiếu.
-    """
+def _ban_do_nhiet(
+    gia_tri: pd.DataFrame,
+    so_mau: pd.DataFrame,
+    tieu_de: str,
+    ghi_chu: str,
+    dinh_dang: Callable[[float], str],
+) -> Figure:
+    """Vẽ bảng nhiệt và ghi số mẫu dưới giá trị của từng ô đủ dữ liệu."""
     hinh, (truc,) = _tao_hinh(tieu_de, ghi_chu, cao=max(6, len(gia_tri) * 0.58 + 1.6))
     if gia_tri.empty or gia_tri.isna().all().all():
         _thieu_du_lieu(truc)
         return hinh
 
+    # Hai bảng có thể khác thứ tự dòng sau khi sắp xếp.
     so_mau = so_mau.reindex_like(gia_tri)
     so_dong, so_cot = gia_tri.shape
     bang_mau = colormaps["Blues"].with_extremes(bad="#E6EBF0")
@@ -145,7 +129,7 @@ def _ban_do_nhiet(gia_tri, so_mau, tieu_de, ghi_chu, dinh_dang):
 
 
 class BieuDoNganh(BieuDo):
-    """So sánh số tin và lương theo ngành.
+    """So sánh số tin và tỷ lệ công bố lương theo ngành.
 
     Tham số:
         Không có.
@@ -156,21 +140,24 @@ class BieuDoNganh(BieuDo):
     """
 
     def ve(self, bang: dict) -> Figure:
-        """Tạo hình từ các bảng tổng hợp.
+        """Vẽ số tin và tỷ lệ công bố lương của các ngành dẫn đầu.
 
         Tham số:
-            bang: các bảng thống kê và tham số.
+            bang: top_nganh để so sánh ngành và theo_cap để tính tỷ lệ của toàn mẫu.
         Trả về:
-            Figure chưa được ghi ra tệp.
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError khi thiếu bảng cần thiết.
+            KeyError nếu thiếu mục đã nêu.
         """
         top = bang["top_nganh"]
         theo_cap = bang["theo_cap"]
         tong_tin = theo_cap["so_tin"].sum()
         # Một tin có thể thuộc nhiều ngành nên tính tỷ lệ chung theo cấp.
         do_phu = theo_cap["so_tin_co_thong_tin_luong"].sum() / tong_tin if tong_tin else 0
-        tieu_de = "Số tin tuyển dụng và tỷ lệ tin ghi lương theo ngành"
+        tieu_de = "Số tin và tỷ lệ công bố lương theo ngành"
+        if not top.empty:
+            dau = top.iloc[0]
+            tieu_de = f"{dau[NGANH]} dẫn đầu với {_so(dau['so_tin'])} tin"
 
         hinh, (truc_tin, truc_luong) = _tao_hinh(
             tieu_de,
@@ -188,44 +175,52 @@ class BieuDoNganh(BieuDo):
             (truc_luong, "do_phu", "Tỷ lệ tin ghi lương", LUC, _ty_le),
         ]:
             thanh = truc.barh(top[NGANH], top[cot], height=0.6, color=mau)
-            truc.bar_label(thanh, labels=top[cot].map(dinh_dang), padding=5, fontsize=10)
+            nen_nhan = {"facecolor": "white", "edgecolor": "none", "alpha": 0.94, "pad": 1.5}
+            truc.bar_label(
+                thanh, labels=top[cot].map(dinh_dang), padding=5, fontsize=10, bbox=nen_nhan,
+            )
             truc.invert_yaxis()
             truc.set_title(ten, loc="left", color=mau, weight="bold")
             truc.set_xlim(0, max(0.01, top[cot].max()) * 1.26)
             truc.set_xticks([])
 
         truc_luong.tick_params(labelleft=False)
+        truc_tin.set_xlabel("Số tin")
+        truc_luong.set_xlabel("Tỷ lệ tin ghi lương (%)")
         truc_luong.set_xlim(0, max(truc_luong.get_xlim()[1], do_phu * 1.05))
         truc_luong.axvline(do_phu, ls="--", color="#657A90", lw=1.2, zorder=0)
         return hinh
 
+
 class BieuDoTuongQuan(BieuDo):
-    """Biểu diễn số tin và trung vị lương bằng biểu đồ phân tán."""
+    """Biểu diễn số tin và trung vị lương bằng biểu đồ phân tán.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
 
     def ve(self, bang: dict) -> Figure:
-        """
-        Vẽ biểu đồ phân tán giữa số tin và lương trung vị theo ngành.
+        """Vẽ số tin và lương trung vị của từng ngành đủ mẫu.
 
         Tham số:
-            bang (dict): chứa các bảng thống kê và
-                tham số phân tích cần thiết để tạo biểu đồ.
-
+            bang: nganh_du_mau chứa các điểm và nguong là cỡ mẫu tối thiểu.
         Trả về:
-            Figure: Đối tượng hình Matplotlib thể hiện số tin
-                và lương trung vị theo ngành, chưa lưu ra tệp.
-
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+            KeyError nếu thiếu mục đã nêu.
         """
         nganh = bang["nganh_du_mau"]
-        tieu_de = "Mối quan hệ giữa số tin tuyển dụng và lương trung vị theo ngành"
+        tieu_de = "Số tin và lương trung vị theo ngành"
 
-        hinh, cac_truc = _tao_hinh(
+        hinh, (truc,) = _tao_hinh(
             tieu_de,
             f"{len(nganh)} ngành có ít nhất {bang['nguong']} tin có lương hợp lệ. "
-            "Nét đứt chỉ trung vị. Màu lục: lương từ trung vị trở lên; màu xanh: dưới trung vị.",
+            "Nét đứt chỉ trung vị. Màu lục chỉ nhóm từ trung vị lương trở lên.",
         )
-        truc = cac_truc[0]
         if nganh.empty:
             _thieu_du_lieu(truc)
             return hinh
@@ -239,48 +234,50 @@ class BieuDoTuongQuan(BieuDo):
         truc.set_xscale("log")
         truc.xaxis.set_major_formatter(lambda so, _: _so(so))
         truc.yaxis.set_major_formatter(lambda so, _: _so(so))
-        truc.set_xlabel("Số tin mỗi ngành (thang log)")
+        truc.set_xlabel("Số tin mỗi ngành (thang log, không có mốc 0)")
         truc.set_ylabel("Lương trung vị (USD/năm)")
         truc.set_ylim(0, nganh[LUONG].max() * 1.14)
         truc.grid(axis="y", alpha=0.16)
         truc.minorticks_off()
 
-        for _, dong in nganh.sort_values("so_tin", ascending=False).head(3).iterrows():
+        for _, dong in nganh.nlargest(3, "so_tin").iterrows():
             truc.annotate(
                 dong[NGANH], (dong["so_tin"], dong[LUONG]),
                 xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
             )
         return hinh
 
+
 class BieuDoCoCau(BieuDo):
-    """Biểu diễn cơ cấu kinh nghiệm theo ngành."""
+    """Biểu diễn cơ cấu kinh nghiệm theo ngành.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
 
     def ve(self, bang: dict) -> Figure:
-        """
-        Vẽ biểu đồ thanh ngang xếp chồng thể hiện tỷ trọng
-        tin tuyển dụng theo cấp kinh nghiệm của từng ngành.
+        """So sánh tỷ trọng các cấp kinh nghiệm giữa từng ngành và toàn mẫu.
 
         Tham số:
-            bang (dict): chứa các bảng thống kê và
-                tham số phân tích cần thiết để tạo biểu đồ.
-
+            bang: co_cau chứa tỷ trọng theo cấp và tham_so xác định cấp dùng để xếp ngành.
         Trả về:
-            Figure: Đối tượng hình Matplotlib thể hiện cơ cấu
-                kinh nghiệm theo ngành, chưa lưu ra tệp.
-
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+            KeyError nếu thiếu mục đã nêu.
         """
         co_cau = bang["co_cau"]
         cap_dau = bang["tham_so"]["cap_dau_vao"]
         nganh = co_cau.drop("Toàn mẫu").sort_values(cap_dau, ascending=False)
         ty_trong = pd.concat([co_cau.loc[["Toàn mẫu"]], nganh])
-        hinh, cac_truc = _tao_hinh(
-            "Cơ cấu tin tuyển dụng theo cấp kinh nghiệm của từng ngành",
-            f"Các ngành xếp theo tỷ trọng {cap_dau} giảm dần.",
+        hinh, (truc,) = _tao_hinh(
+            "Tỷ trọng tin theo cấp kinh nghiệm",
+            f"Ngành xếp theo tỷ trọng {cap_dau}. Hàng toàn mẫu đếm mỗi tin một lần.",
             cao=max(6, len(ty_trong) * 0.43 + 2),
         )
-        truc = cac_truc[0]
         ben_trai = np.zeros(len(ty_trong))
         for cap in ty_trong:
             ty_le = ty_trong[cap].fillna(0)
@@ -314,14 +311,14 @@ class BieuDoPhanBo(BieuDo):
     """
 
     def ve(self, bang: dict) -> Figure:
-        """Tạo hình từ các bảng tổng hợp.
+        """Vẽ biểu đồ hộp và đánh dấu trung vị của mỗi cấp kinh nghiệm.
 
         Tham số:
-            bang: các bảng thống kê và tham số.
+            bang: luong_theo_cap chứa lương năm hợp lệ theo tin ở các cấp đủ mẫu.
         Trả về:
-            Figure chưa được ghi ra tệp.
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError khi thiếu bảng cần thiết.
+            KeyError nếu thiếu mục đã nêu.
         """
         hinh, (truc,) = _tao_hinh(
             "Phân bố lương theo cấp kinh nghiệm",
@@ -374,14 +371,14 @@ class BieuDoLuongNganh(BieuDo):
     """
 
     def ve(self, bang: dict) -> Figure:
-        """Tạo hình từ các bảng tổng hợp.
+        """Vẽ bảng nhiệt lương trung vị theo ngành và cấp.
 
         Tham số:
-            bang: các bảng thống kê và tham số.
+            bang: luong_nganh_cap, so_mau_nganh_cap, nguong và tham_so.
         Trả về:
-            Figure chưa được ghi ra tệp.
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError khi thiếu bảng cần thiết.
+            KeyError nếu thiếu mục đã nêu.
         """
         return _ban_do_nhiet(
             bang["luong_nganh_cap"],
@@ -406,14 +403,14 @@ class BieuDoDoPhu(BieuDo):
     """
 
     def ve(self, bang: dict) -> Figure:
-        """Tạo hình từ các bảng tổng hợp.
+        """Vẽ bảng nhiệt tỷ lệ tin ghi lương theo quy mô và cấp.
 
         Tham số:
-            bang: các bảng thống kê và tham số.
+            bang: do_phu_quy_mo_cap, so_mau_do_phu, nguong và tham_so.
         Trả về:
-            Figure chưa được ghi ra tệp.
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError khi thiếu bảng cần thiết.
+            KeyError nếu thiếu mục đã nêu.
         """
         return _ban_do_nhiet(
             bang["do_phu_quy_mo_cap"].rename(index=lambda ma: f"Mã {ma:g}"),
@@ -425,26 +422,30 @@ class BieuDoDoPhu(BieuDo):
             _ty_le,
         )
 
+
 class BieuDoQuyMo(BieuDo):
-    """So sánh tỷ trọng tin, doanh nghiệp và trung vị lương."""
+    """So sánh tỷ trọng tin, doanh nghiệp và trung vị lương.
+
+    Tham số:
+        Không có.
+    Trả về:
+        Bộ vẽ dùng trong VeBieuDoLinkedIn.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
 
     def ve(self, bang: dict) -> Figure:
-        """
-        Vẽ biểu đồ so sánh tỷ trọng và lương theo quy mô doanh nghiệp.
+        """Vẽ tỷ trọng tin, tỷ trọng công ty và trung vị theo mã quy mô.
 
         Tham số:
-            bang (dict): chứa các bảng thống kê và
-                tham số phân tích cần thiết để tạo biểu đồ.
-
+            bang: quy_mo chứa số đếm và luong_quy_mo chứa trung vị ở nhóm đủ mẫu.
         Trả về:
-            Figure: Đối tượng hình Matplotlib chứa hai biểu đồ,
-                chưa được lưu thành tệp ảnh.
-
+            Figure để hiển thị hoặc lưu thành ảnh.
         Ngoại lệ:
-            KeyError: Khi thiếu khóa dữ liệu cần thiết để vẽ biểu đồ.
+            KeyError nếu thiếu mục đã nêu.
         """
         hinh, (truc_tin, truc_luong) = _tao_hinh(
-            "Tỷ trọng tuyển dụng và lương trung vị theo quy mô doanh nghiệp",
+            "Tỷ trọng tuyển dụng và lương theo quy mô doanh nghiệp",
             "Chỉ xét công ty biết quy mô. Mỗi điểm lương là trung vị của nhóm đủ mẫu.",
             so_cot=2,
         )
@@ -464,6 +465,7 @@ class BieuDoQuyMo(BieuDo):
             truc_tin.bar_label(thanh, labels=nhan, padding=4, fontsize=8.5)
 
         truc_tin.set_title("Tỷ trọng tin và công ty")
+        truc_tin.set_ylabel("Tỷ trọng (%)")
         truc_tin.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
         truc_tin.margins(y=0.22)
         truc_tin.legend(frameon=False, ncol=2, loc="upper left")
@@ -481,7 +483,8 @@ class BieuDoQuyMo(BieuDo):
                 nhom = nhom.set_index("company_size").reindex(ma)
                 truc_luong.plot(ma, nhom[LUONG], "o-", label=cap, color=MAU_CAP.get(cap, XANH))
 
-            truc_luong.set_title("Lương trung vị (USD/năm)")
+            truc_luong.set_title("Lương theo cấp kinh nghiệm")
+            truc_luong.set_ylabel("Lương trung vị (USD/năm)")
             dinh = luong[LUONG].max()
             truc_luong.set_ylim(0, dinh * 1.26)
             truc_luong.yaxis.set_major_formatter(lambda so, _: _so(so))
@@ -493,54 +496,54 @@ class BieuDoQuyMo(BieuDo):
             truc.grid(axis="y", alpha=0.16)
         return hinh
 
+
 class VeBieuDoLinkedIn:
-    """Điều phối việc tạo và lưu các biểu đồ phân tích tuyển dụng."""
+    """Vẽ biểu đồ từ các bảng tổng hợp tin tuyển dụng.
+
+    Tham số:
+        phan_tich: bộ phân tích cung cấp cấu hình và số liệu.
+    Trả về:
+        Bộ vẽ tái sử dụng các bảng của lần chạy.
+    Ngoại lệ:
+        Không có khi khởi tạo.
+    """
 
     def __init__(self, phan_tich: PhanTichLinkedIn) -> None:
+        """Nhận bộ phân tích dùng để tạo dữ liệu cho các hình.
+
+        Tham số:
+            phan_tich: bộ tổng hợp tin tuyển dụng.
+        Trả về:
+            Không có.
+        Ngoại lệ:
+            Không có khi khởi tạo.
+        """
         self.phan_tich = phan_tich
 
-    def _luu(self, hinh: Figure, thu_muc: Path, ten: str) -> Path:
-        """
-        Lưu một biểu đồ thành tệp ảnh theo cấu hình dự án.
-    
+    def ve(self, df: pd.DataFrame, thu_muc_ra: Path) -> list[Path]:
+        """Tạo bộ hình theo cấu hình từ bảng sạch.
+
         Tham số:
-            hinh (Figure): Đối tượng hình Matplotlib cần lưu.
-            thu_muc (Path): Đường dẫn thư mục chứa ảnh.
-            ten (str): Khóa dùng để lấy tên ảnh từ cấu hình.
-    
+            df: bảng sạch.
+            thu_muc_ra: nơi lưu ảnh.
         Trả về:
-            Path: Đường dẫn tệp ảnh đã được lưu.
-    
+            Danh sách đường dẫn ảnh.
         Ngoại lệ:
-            DuLieuKhongHopLeError: Khi đường dẫn tệp không
-                hợp lệ hoặc nằm trong thư mục dữ liệu gốc.
-            OSError: Khi không thể tạo thư mục hoặc lưu ảnh.
+            DuLieuKhongHopLeError khi sai dữ liệu, OSError khi không ghi được ảnh.
         """
-        cau_hinh = self.phan_tich.cau_hinh
-        ve = cau_hinh["bieu_do"]
-        tep = thu_muc / ve["ten_hinh"][ten]
-        raw = cau_hinh.goc_repo / cau_hinh["nap"]["thu_muc_raw"]
-        if tep.resolve().parent != thu_muc.resolve() or tep.resolve().is_relative_to(raw.resolve()):
-            raise DuLieuKhongHopLeError("Không ghi ảnh vào dữ liệu gốc hoặc ngoài thư mục ra.")
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        hinh.savefig(tep, dpi=ve["dpi"], bbox_inches="tight", pad_inches=0.25)
-        hinh.clear()
-        return tep
+        bang = self.phan_tich.lap_bang(df)
+        return self.ve_tu_bang(bang, thu_muc_ra)
 
     def ve_tu_bang(self, bang: dict, thu_muc_ra: Path) -> list[Path]:
-        """
-        Tạo và lưu các biểu đồ từ những bảng thống kê có sẵn.
-    
+        """Vẽ các hình bằng bảng đã tính trong giai đoạn phân tích.
+
         Tham số:
-            bang (dict): Dictionary kết quả từ hàm lap_bang().
-            thu_muc_ra (Path): Đường dẫn thư mục lưu các ảnh.
-    
+            bang: kết quả từ PhanTichLinkedIn.lap_bang.
+            thu_muc_ra: thư mục chứa hình.
         Trả về:
-            list[Path]: Danh sách đường dẫn các tệp PNG đã lưu.
-    
+            Danh sách đường dẫn ảnh PNG.
         Ngoại lệ:
-            DuLieuKhongHopLeError: Khi đường dẫn lưu ảnh không hợp lệ.
-            OSError: Khi không thể ghi tệp ảnh.
+            DuLieuKhongHopLeError khi sai đường dẫn, OSError khi không ghi được ảnh.
         """
         cac_hinh = {
             "nganh": BieuDoNganh(),
@@ -553,40 +556,30 @@ class VeBieuDoLinkedIn:
         }
         return [self._luu(bo_ve.ve(bang), thu_muc_ra, ten) for ten, bo_ve in cac_hinh.items()]
 
-    def ve(self, df: pd.DataFrame, thu_muc_ra: Path) -> list[Path]:
-        """
-        Tạo và lưu các biểu đồ từ dữ liệu tuyển dụng đã làm sạch.
-    
-        Tham số:
-            df (pd.DataFrame): Bảng dữ liệu tuyển dụng đã làm sạch.
-            thu_muc_ra (Path): Đường dẫn thư mục lưu các ảnh.
-    
-        Trả về:
-            list[Path]: Danh sách đường dẫn các tệp ảnh đã lưu.
-    
-        Ngoại lệ:
-            DuLieuKhongHopLeError: Khi dữ liệu đầu vào hoặc
-                đường dẫn lưu ảnh không hợp lệ.
-            OSError: Khi không thể ghi tệp ảnh.
-        """
-        bang = self.phan_tich.lap_bang(df)
-        return self.ve_tu_bang(bang, thu_muc_ra)
+    def _luu(self, hinh: Figure, thu_muc: Path, ten: str) -> Path:
+        """Kiểm tra vị trí đầu ra, lưu PNG theo cấu hình rồi giải phóng nội dung hình."""
+        cau_hinh = self.phan_tich.cau_hinh
+        ve = cau_hinh["bieu_do"]
+        tep = thu_muc / ve["ten_hinh"][ten]
+        raw = cau_hinh.goc_repo / cau_hinh["nap"]["thu_muc_raw"]
+        if tep.resolve().parent != thu_muc.resolve() or tep.resolve().is_relative_to(raw.resolve()):
+            raise DuLieuKhongHopLeError("Không ghi ảnh vào dữ liệu gốc hoặc ngoài thư mục ra.")
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        hinh.savefig(tep, dpi=ve["dpi"], bbox_inches="tight", pad_inches=0.25)
+        hinh.clear()
+        return tep
+
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    """
-    Tạo và lưu các biểu đồ từ dữ liệu tuyển dụng đã làm sạch.
+    """Vẽ các biểu đồ từ bảng sạch.
 
     Tham số:
-        df (pd.DataFrame): Bảng dữ liệu tin tuyển dụng.
-        thu_muc_ra (str | Path): Đường dẫn thư mục lưu các tệp ảnh biểu đồ.
-
+        df: bảng tin sau làm sạch.
+        thu_muc_ra: đường dẫn lưu hình.
     Trả về:
-        list[Path]: Danh sách đường dẫn các tệp ảnh
-            đã được tạo và lưu theo thứ tự biểu đồ.
-
+        Danh sách đường dẫn theo thứ tự hình.
     Ngoại lệ:
-        DuLieuKhongHopLeError: Khi dữ liệu đầu vào hoặc
-            đường dẫn lưu ảnh không hợp lệ.
-        OSError: Khi không thể tạo thư mục hoặc lưu ảnh.
+        DuLieuKhongHopLeError nếu cấu hình, dữ liệu hoặc thư mục đầu ra không hợp lệ.
+        OSError nếu không đọc được cấu hình hoặc không ghi được hình.
     """
     return VeBieuDoLinkedIn(PhanTichLinkedIn()).ve(df, Path(thu_muc_ra))

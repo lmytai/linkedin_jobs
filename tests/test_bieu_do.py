@@ -1,3 +1,5 @@
+"""Kiểm tra đầu ra PNG và cách vẽ khi thiếu dữ liệu so sánh."""
+
 import sys
 from pathlib import Path
 

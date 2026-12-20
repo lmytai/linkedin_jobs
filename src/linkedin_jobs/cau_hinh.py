@@ -1,20 +1,29 @@
+"""Đọc và kiểm tra cấu hình trước khi mở bất kỳ tệp đầu ra nào."""
+
 from math import isfinite
 from pathlib import Path
 from typing import Any
+
 import yaml
+
 from .lop_co_so import DuLieuKhongHopLeError
+
 NGUON = ("postings", "job_industries", "industries", "companies")
 BANG = (
     "nganh_kinh_nghiem", "quy_mo", "so_sanh_quy_mo", "top_nganh",
-    "top_entry", "luong_quy_mo", "doanh_nghiep", "kinh_nghiem",)
+    "top_entry", "luong_quy_mo", "doanh_nghiep", "kinh_nghiem",
+)
 HINH = (
     "nganh", "tuong_quan", "co_cau", "phan_bo", "luong_nganh_cap",
     "quy_mo", "do_phu",
 )
+
+
 class CauHinh:
     """Giải quyết đường dẫn theo gốc dự án và kiểm tra quy tắc từ YAML.
+
     Tham số:
-        du_lieu: dự liệu đọc từ cấu hình yaml.
+        du_lieu: ánh xạ cấu hình.
         duong_dan: tệp YAML đã đọc.
         goc_repo: thư mục chứa chay.py.
     Trả về:
@@ -22,16 +31,18 @@ class CauHinh:
     Ngoại lệ:
         DuLieuKhongHopLeError khi giá trị hoặc đường dẫn không hợp lệ.
     """
+
     def __init__(self, du_lieu: dict[str, Any], duong_dan: Path, goc_repo: Path) -> None:
-        """Lưu cấu hình và kiểm tra các giá trị, danh mục và đường dẫn trước khi dùng trong dự án.
+        """Kiểm tra cấu hình ngay khi khởi tạo.
+
         Tham số:
-            du_lieu: Từ điển chứa các mục cấu hình.
-            duong_dan: Đường dẫn của tệp cấu hình, dùng để ghi tên tệp khi báo lỗi.
-            goc_repo: Thư mục gốc dùng để ghép các đường dẫn tương đối.
+            du_lieu: nội dung YAML đã đọc.
+            duong_dan: tệp YAML được dùng để báo lỗi.
+            goc_repo: gốc của các đường dẫn tương đối.
         Trả về:
-            None.
+            Không có.
         Ngoại lệ:
-            DuLieuKhongHopLeError khi cấu hình thiếu mục hoặc vi phạm quy tắc kiểm tra.
+            DuLieuKhongHopLeError khi giá trị hoặc đường dẫn không hợp lệ.
         """
         self._du_lieu = du_lieu
         self._duong_dan = duong_dan
@@ -41,19 +52,17 @@ class CauHinh:
             self._kiem_tra_duong_dan()
         except (KeyError, TypeError, ValueError) as loi:
             raise DuLieuKhongHopLeError(f"{duong_dan.name}: {loi}") from loi
+
     @classmethod
     def tu_yaml(cls, duong_dan: str | Path = "cau_hinh.yaml") -> "CauHinh":
-        """Đọc tệp YAML và tạo đối tượng CauHinh đã qua kiểm tra.
+        """Đọc YAML an toàn, không phụ thuộc thư mục làm việc.
+
         Tham số:
-            duong_dan: Đường dẫn tới tệp YAML. Đường dẫn tương đối được tính từ gốc
-                dự án; mặc định là cau_hinh.yaml.
+            duong_dan: tệp cấu hình của lần chạy.
         Trả về:
-            Đối tượng CauHinh chứa dữ liệu đọc từ tệp.
+            Cấu hình đã kiểm tra.
         Ngoại lệ:
-            OSError khi không mở hoặc đọc được tệp.
-            UnicodeDecodeError khi nội dung không giải mã được bằng UTF-8.
-            DuLieuKhongHopLeError khi cú pháp YAML sai, nội dung cấp ngoài cùng không
-                phải từ điển hoặc cấu hình không hợp lệ.
+            OSError khi thiếu tệp, DuLieuKhongHopLeError khi YAML không hợp lệ.
         """
         goc = Path(__file__).resolve().parents[2]
         tep = goc / duong_dan
@@ -64,50 +73,48 @@ class CauHinh:
         if not isinstance(du_lieu, dict):
             raise DuLieuKhongHopLeError(f"{tep.name}: cần một ánh xạ YAML.")
         return cls(du_lieu, tep, goc)
+
     @property
     def goc_repo(self) -> Path:
-        """Lấy thư mục gốc dùng để xác định vị trí các tệp trong dự án.
+        """Xác định gốc của các đường dẫn tương đối.
+
         Tham số:
             Không có.
         Trả về:
-            Đối tượng Path đã được truyền vào qua tham số goc_repo khi khởi tạo.
+            Thư mục chứa điểm vào chương trình.
         Ngoại lệ:
             Không có.
         """
         return self._goc_repo
+
     def __getitem__(self, khoa: str) -> Any:
-        """Lấy một mục cấu hình bằng cú pháp cau_hinh[khoa].
+        """Lấy một mục theo tên trong YAML.
+
         Tham số:
-            khoa: Tên khóa ở cấp ngoài cùng, ví dụ 'nap' hoặc 'lam_sach'.
+            khoa: tên mục cấu hình.
         Trả về:
-            Giá trị tương ứng với khóa trong từ điển cấu hình.
+            Giá trị của mục đã khai báo.
         Ngoại lệ:
-            DuLieuKhongHopLeError khi khóa không tồn tại.
+            DuLieuKhongHopLeError nếu mục không tồn tại.
         """
         if khoa not in self._du_lieu:
             raise DuLieuKhongHopLeError(f"Thiếu khóa cấu hình '{khoa}'")
         return self._du_lieu[khoa]
+
     def __repr__(self) -> str:
-        """Tạo chuỗi biểu diễn đối tượng kèm tên tệp cấu hình.
+        """Hiển thị tên tệp cấu hình để ghi nhật ký.
+
         Tham số:
             Không có.
         Trả về:
-            Chuỗi có dạng CauHinh(tep='cau_hinh.yaml').
+            Chuỗi mô tả cấu hình và tên tệp YAML.
         Ngoại lệ:
             Không có.
         """
         return f"CauHinh(tep={self._duong_dan.name!r})"
 
     def _kiem_tra_gia_tri(self) -> None:
-        """Kiểm tra các tham số số, tên nhóm, câu hỏi phân tích và danh mục.
-        Tham số:
-            Không có. Phương thức dùng dữ liệu đã lưu trong đối tượng.
-        Trả về:
-            None.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi giá trị vi phạm quy tắc cấu hình.
-            KeyError khi thiếu khóa con bắt buộc.
-        """
+        """Kiểm tra thông tin nhóm, tham số số và danh mục cấu hình."""
         du_an = self["du_an"]
         self._kiem_tra_tham_so_so()
         if not all(isinstance(du_an[k], str) and du_an[k].strip() for k in ("nhom", "cau_hoi")):
@@ -115,17 +122,7 @@ class CauHinh:
         self._kiem_tra_danh_muc()
 
     def _kiem_tra_tham_so_so(self) -> None:
-        """Kiểm tra kiểu dữ liệu và giới hạn của các tham số số trong cấu hình.
-        Tham số:
-            Không có. Phương thức đọc các mục lam_sach, phan_tich, bieu_do và du_an.
-        Trả về:
-            None.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi tham số sai kiểu hoặc ngoài giới hạn, ngưỡng
-                đối chiếu không phải danh sách các số nguyên dương, hoặc luong_min
-                vượt luong_max.
-            KeyError khi thiếu khóa con bắt buộc.
-        """
+        """Kiểm tra miền giá trị của năm, ngưỡng, độ phân giải và seed."""
         sach, pt, ve, du_an = self["lam_sach"], self["phan_tich"], self["bieu_do"], self["du_an"]
         for muc, khoa, nho_nhat in (
             (sach, "nam", 1), (sach, "gio_moi_nam", 1), (pt, "nguong_co_luong", 1),
@@ -146,17 +143,7 @@ class CauHinh:
             raise DuLieuKhongHopLeError("luong_min vượt luong_max.")
 
     def _kiem_tra_danh_muc(self) -> None:
-        """Kiểm tra các danh sách và đối chiếu danh mục giữa các mục cấu hình.
-        Tham số:
-            Không có. Phương thức dùng các danh mục đã lưu trong đối tượng.
-        Trả về:
-            None.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi danh sách sai dạng, có phần tử trùng không được
-                phép, cấp bậc, kỳ lương, nhãn hoặc cột đối chiếu không hợp lệ, hoặc
-                dòng sửa lương không phải danh sách ba phần tử.
-            KeyError khi thiếu khóa con bắt buộc.
-        """
+        """Kiểm tra tên cột, nhãn dùng chung giữa các bước và quy tắc sửa lương."""
         sach, pt, du_an = self["lam_sach"], self["phan_tich"], self["du_an"]
         for muc, khoa in (
             (sach, "cap_bac"), (sach, "ky_luong"), (sach, "cot_doi_chieu"),
@@ -186,17 +173,8 @@ class CauHinh:
                 if not isinstance(dong, list) or len(dong) != 3:
                     raise DuLieuKhongHopLeError(f"{khoa} cần bộ ba mã tin và hai cận lương.")
 
-    def _phan_giai(self, ten: str) -> Path: #'data/raw/postings.csv' được trueyenf vào
-        """Chuyển đường dẫn tương đối trong cấu hình thành đường dẫn đầy đủ trong dự án.
-        Tham số:
-            ten: Chuỗi đường dẫn tương đối .
-        Trả về:
-            Đối tượng Path thu được sau khi ghép với gốc dự án và phân giải đường
-                dẫn.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi ten không phải chuỗi có nội dung, có gốc hoặc ổ
-                đĩa riêng, chứa thành phần '..' hoặc trỏ ra ngoài dự án.
-        """
+    def _phan_giai(self, ten: str) -> Path:
+        """Đổi đường dẫn tương đối thành đường dẫn đã phân giải trong dự án."""
         if not isinstance(ten, str) or not ten.strip():
             raise DuLieuKhongHopLeError("Đường dẫn phải là chuỗi không rỗng.")
         tep = Path(ten)
@@ -206,17 +184,7 @@ class CauHinh:
         return dich
 
     def _kiem_tra_duong_dan(self) -> None:
-        """Kiểm tra vị trí nguồn dữ liệu và đường dẫn dành cho các tệp đầu ra.
-        Tham số:
-            Không có. Phương thức dùng các đường dẫn đã khai báo trong cấu hình.
-        Trả về:
-            None.
-        Ngoại lệ:
-            DuLieuKhongHopLeError khi nguồn nằm ngoài thu_muc_raw, danh mục hình hoặc
-                bảng sai, tên hay đuôi tệp sai, các đầu ra trùng nhau hoặc lưu vào chổ vị
-                trí bị cấm.
-            KeyError khi thiếu khóa con bắt buộc.
-        """
+        """Kiểm tra vị trí, phần mở rộng và các xung đột giữa tệp đầu ra."""
         nap, ve, bang = self["nap"], self["bieu_do"], self["phan_tich"]["bang"]
         raw = self._phan_giai(nap["thu_muc_raw"])
         for ten in NGUON:
@@ -228,14 +196,17 @@ class CauHinh:
         if set(anh) != set(HINH) or set(bang) != set(BANG):
             raise DuLieuKhongHopLeError("Kiểm tra danh sách ten_hinh và phan_tich.bang.")
         tep_ra = [nap["dau_ra"], self["lam_sach"]["dau_ra"], self["nhat_ky"], self["tom_tat"]]
-        dich = [self._phan_giai(ten) for ten in [*tep_ra, *bang.values()]]
+        csv_bang = list(bang.values())
+        if "khao_sat" in self._du_lieu:
+            csv_bang.append(self["khao_sat"]["bao_cao"])
+        dich = [self._phan_giai(ten) for ten in [*tep_ra, *csv_bang]]
         for ten in anh.values():
             if Path(ten).name != ten or Path(ten).suffix != ".png":
                 raise DuLieuKhongHopLeError(f"Tên hình không hợp lệ: {ten}")
             dich.append((thu_muc / ten).resolve())
         if any(tep.parent != thu_muc for tep in dich[-len(anh):]):
             raise DuLieuKhongHopLeError("Tên ảnh phải nằm trong thu_muc_ra.")
-        duoi = [".csv", ".csv", ".log", ".json"] + [".csv"] * len(bang)
+        duoi = [".csv", ".csv", ".log", ".json"] + [".csv"] * len(csv_bang)
         for tep, loai in zip(dich, duoi):
             if tep.suffix.lower() != loai:
                 raise DuLieuKhongHopLeError(f"{tep.name} phải có phần mở rộng {loai}.")
