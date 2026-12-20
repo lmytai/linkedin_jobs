@@ -346,3 +346,4 @@ def test_kiem_tra_cot_ma_buu_chinh_theo_bang():
     ma = ["08540", "8540", "E1 8EE"]
     assert _kiem_tra("zip_code", ma)["Sai quy tắc"] == [1, 2]
     assert "Sai quy tắc" not in _kiem_tra("zip_code", ma, "companies")
+    
