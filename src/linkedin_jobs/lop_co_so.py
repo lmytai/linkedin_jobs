@@ -17,7 +17,6 @@ class DuLieuKhongHopLeError(ValueError):
         Không có.
     """
 
-
 class NguonDuLieu(ABC):
     """Quy định cách đọc một nguồn đơn hoặc nguồn ghép.
 
