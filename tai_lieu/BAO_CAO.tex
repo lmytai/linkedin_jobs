@@ -25,6 +25,7 @@
 \fancyfoot[R]{\sffamily\small\thepage}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
 \linespread{1.04}
 \setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.23}
@@ -85,15 +86,15 @@ Nguyễn Hoàng Phúc & 24110223\\
 
 \setcounter{page}{1}
 \hypersetup{pageanchor=true}
-\muc{Câu hỏi phân tích}
+\muc{Câu hỏi và tóm tắt kết quả}
 \noteband{\textbf{Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?}}
 
-Trong mẫu LinkedIn, nhóm tìm được 6.334 tin Entry level trong ngành Hospitals and Health Care. Chỉ 1.227 tin trong số đó có mức lương đủ điều kiện so sánh. Vì vậy, khi so sánh các ngành, nhóm ghi rõ cả số tin tuyển dụng lẫn số tin dùng để tính lương trung vị.
+Một ngành có nhiều tin có thể cho người tìm việc nhiều lựa chọn. Muốn so sánh mức lương giữa các ngành, cần biết thêm có bao nhiêu tin thực sự cung cấp mức lương có thể quy đổi và đối chiếu. Báo cáo trình bày đồng thời số tin, số quan sát lương hợp lệ và mức lương trung vị.
 
 Đơn vị phân tích là một tin tuyển dụng, nhận diện bằng \code{job\_id}. Nhóm đếm tin theo ngành và cấp kinh nghiệm, rồi so sánh các mã quy mô trong cùng ngành và cấp. Trung vị được tính trên lương năm bằng USD đủ điều kiện. Tin thiếu lương vẫn được tính khi mô tả số tin tuyển dụng.
 
 \tieu{Kết quả tóm tắt}
-Trong 113.966 tin sau làm sạch, có 33.548 tin đủ điều kiện tính trung vị. Trung vị của 33.548 mức lương này là \textbf{83.200 USD/năm}. Hospitals and Health Care dẫn đầu về số tin với 15.832 tin. Xét toàn mẫu, trung vị lương của Mid-Senior level là 108.316 USD/năm, cao hơn mức 53.004,40 USD/năm của Entry level. Trong nhóm biết quy mô, mã 7 đóng góp 36,82\% số tin và chiếm 9,00\% số công ty.
+Trong 113.966 tin giữ lại từ 24/03 đến 20/04/2024 theo UTC, có 33.548 tin đủ điều kiện tính lương trung vị. Trung vị trên phần này là \textbf{83.200 USD/năm}. Hospitals and Health Care có nhiều tin nhất với 15.832 tin. Trung vị của Mid-Senior level bằng khoảng 2,04 lần mức của Entry level. Các công ty mang mã quy mô 7 đăng 36,82\% số tin trong phần mẫu biết quy mô.
 
 \begingroup
 \setlength{\parskip}{2pt}
@@ -123,7 +124,9 @@ Nhóm sử dụng \emph{LinkedIn Job Postings (2023--2024)} của Arsh Koneru v�
 \tieu{Giữ một dòng cho mỗi tin}
 Chương trình ghép trái với bảng công ty để bổ sung \code{company\_size}. Ở nhánh ngành, chương trình tra tên cho từng liên kết rồi gom các nhãn ngành về một dòng theo \code{job\_id}. Bảng hợp nhất giữ nguyên 123.849 dòng của bảng tin. Khi phân tích theo ngành, một tin có thể xuất hiện ở nhiều nhóm, nhưng chỉ được đếm một lần trong mỗi ngành.
 
-Có 5.845 trên 164.808 liên kết không có tin tương ứng (3,55\%). Có 1.436 trên 123.849 tin không có liên kết ngành (1,16\%). Ngoài ra, 100 liên kết có mã ngành khớp nhưng thiếu tên ngành. Chương trình vẫn dùng các tin còn hợp lệ khi đếm toàn mẫu và chỉ dùng nhãn có tên khi đếm theo ngành.
+Có 5.845 trên 164.808 liên kết không có tin tương ứng (3,55\%). Có 1.436 trên 123.849 tin không có liên kết ngành (1,16\%) và 23.602 tin gắn với ít nhất hai mã ngành (19,06\%). Ngoài ra, 100 liên kết có mã ngành khớp nhưng thiếu tên ngành. Chương trình vẫn dùng các tin còn hợp lệ khi đếm toàn mẫu và chỉ dùng nhãn có tên khi đếm theo ngành.
+
+Chẳng hạn, tin \code{258868844} (Salesperson) gắn với Advertising Services và Events Services. Bảng hợp nhất lưu hai ngành trong cùng một dòng và điền mã quy mô 1 từ bảng công ty. Tin này được tính một lần trong mỗi ngành và một lần khi đếm toàn mẫu.
 
 \tieu{Các biến dùng để so sánh}
 Thời điểm đăng \code{listed\_time} được đọc theo mili giây Unix và chuyển sang UTC. Tin được giữ lại nằm trong khoảng 24/03--20/04/2024. Cấp kinh nghiệm lấy từ \code{formatted\_experience\_level}. Quy mô dùng mã 1--7 theo dữ liệu nguồn. Các mã này biểu thị nhóm quy mô, nên báo cáo không diễn giải chúng như số nhân viên.
@@ -169,7 +172,7 @@ Hai cận cùng 1 USD đã xác minh & 1 (0,0009\%) & 0 & Xóa mức lương, gi
 
 Chương trình điền mức lương đại diện bằng trung điểm của hai cận hoặc cận duy nhất có sẵn. Hai lỗi kỳ lương được sửa sau khi đối chiếu mô tả tin. Chẳng hạn, tin \code{3894904665} ghi 14,50--15,25 USD/giờ. Trung điểm 14,875 nhân với 2.080 giờ cho 30.940 USD/năm. Với tin \code{3891257272}, mô tả có nhiều mức theo bang nên nhóm bỏ giá trị lương sai và giữ bản ghi. Hai thống kê về \code{med\_salary} được đối chiếu trên cùng tập tin để tránh nhầm tác động của việc điền ô với tác động của việc loại dòng.
  
-\noteband{\textbf{Lỗi kiểu và lọc mẫu lương.} Chương trình kiểm tra ngày và các cột số, ghi nhận 0 lỗi kiểu ở lần chạy này. Mức lương ngoài khoảng 15.000--500.000 USD/năm bị loại khỏi phép tính trung vị. Các tin đó vẫn được tính vào số tin.}
+\noteband{\textbf{Lỗi kiểu và lọc mẫu lương.} Chương trình ghi nhận 0 lỗi kiểu và 2 nhãn cần chuẩn hóa trong lần chạy này. Hai nhãn kỳ lương ban đầu đều có trong danh mục kỳ lương. Sai sót được phát hiện khi đọc nội dung tin và đối chiếu với nhãn đã gắn.}
 
 \clearpage
 \muc{Thiết kế lớp}
@@ -214,8 +217,62 @@ Chương trình điền mức lương đại diện bằng trung điểm của h
 \noteband{\textbf{Luồng xử lý.} \code{chay.py} lần lượt nạp, làm sạch, phân tích và vẽ. \code{CauHinh} đọc YAML. \code{LamSachLinkedIn} chuẩn hóa bảng đã ghép. Chương trình dùng \code{DuLieuKhongHopLeError} để báo lỗi dữ liệu.}
 
 \clearpage
+\tieu{Giao diện công khai và cách chạy từng bước}
+
+Gói \code{linkedin\_jobs} công khai sáu hàm. Mỗi hàm chuyển lời gọi cho lớp phụ trách. Điểm vào \code{chay.py} điều phối các giai đoạn và ghi tệp theo đường dẫn trong \code{cau\_hinh.yaml}.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Sáu hàm công khai và kết quả trả về}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Hàm} & \textbf{Đầu vào và đầu ra}\\
+\midrule
+\code{nap\_du\_lieu} & Nhận thư mục nguồn, trả bảng ghép theo mã tin.\\
+\code{lam\_sach} & Nhận bảng ghép, trả bảng sạch trên bản sao.\\
+\code{thong\_ke\_lam\_sach} & Nhận bảng trước và sau làm sạch, trả bốn bộ đếm theo quy định.\\
+\code{tong\_hop} & Nhận bảng sạch và danh sách cột nhóm, trả số tin, tỷ lệ và trung vị.\\
+\code{tra\_loi\_cau\_hoi} & Nhận bảng sạch, trả các chỉ số chính theo cấu hình.\\
+\code{ve\_bieu\_do} & Nhận bảng sạch và thư mục đầu ra, trả danh sách đường dẫn ảnh.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\code{CauHinh} hỗ trợ truy cập theo khóa qua \code{\_\_getitem\_\_}. Khóa thiếu dẫn đến thông báo lỗi cấu hình. \code{\_\_repr\_\_} cung cấp tên tệp YAML để ghi nhật ký, còn thuộc tính \code{goc\_repo} xác định gốc cho các đường dẫn. Phương thức tĩnh \code{dien\_med\_salary} tự tính mức đại diện từ các cột lương đầu vào.
+
+Khi chạy riêng, bước nạp tạo CSV trong \code{data/interim/}. Bước làm sạch đọc CSV này và ghi vào \code{data/processed/}. Bước phân tích và bước vẽ có thể đọc bảng sạch để chạy riêng. Để cập nhật cả bảng, hình và JSON đồng thời, nhóm dùng giai đoạn \code{tat-ca}.
+
+\clearpage
+\muc{Phương pháp tính các chỉ tiêu}
+\tieu{Đơn vị đếm và điều kiện dùng lương}
+
+Bảng~\ref{tab:measures} tách các chỉ tiêu theo mẫu số. Chẳng hạn, tỷ lệ công bố lương của một ngành lấy trên mọi tin thuộc ngành đó. Khi tính tỷ trọng tin của mã quy mô 7, mẫu số chỉ gồm 109.292 tin có mã quy mô. Tỷ trọng công ty dùng 21.698 công ty khác nhau có mã trong phần mẫu này.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Định nghĩa và mẫu số của các chỉ tiêu}\label{tab:measures}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}Y@{}}
+\toprule
+\textbf{Chỉ tiêu} & \textbf{Cách tính}\\
+\midrule
+Số tin tuyển dụng & Đếm mã tin duy nhất trong từng nhóm. Một tin có nhiều tên ngành được tính một lần trong mỗi ngành tương ứng.\\
+Tỷ lệ tin ghi lương & Số tin còn ít nhất một trong ba mức lương theo kỳ chia cho tổng số tin của nhóm.\\
+Tỷ lệ lương hợp lệ & Số tin có lương năm bằng USD và nằm trong đoạn 15.000--500.000 chia cho tổng số tin của nhóm.\\
+Lương năm trung vị & Giá trị giữa của các mức lương hợp lệ đã sắp xếp. Khi số quan sát chẵn, lấy trung bình hai giá trị ở giữa. Mỗi tin hợp lệ có cùng trọng số.\\
+Tỷ trọng theo quy mô & Số tin hoặc số công ty của một mã chia cho tổng tương ứng trong phần mẫu biết mã. Một công ty được đếm một lần khi tính tỷ trọng công ty.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\tieu{So sánh trong cùng ngành và cấp}
+
+Với mỗi cặp ngành và cấp kinh nghiệm, nhóm tính trung vị riêng cho từng mã quy mô có ít nhất 30 tin đủ điều kiện về lương. Nếu còn từ hai mã trở lên, nhóm lấy trung vị cao nhất trừ trung vị thấp nhất. Kết quả này đo độ chênh giữa hai mã trong cặp đang xét. Nhóm tính lại ở ngưỡng 20 và 50 để xem các cặp đủ mẫu và giá trị chênh lệch lớn nhất thay đổi ra sao.
+
+Ngưỡng 30 áp dụng khi báo cáo so sánh lương giữa các nhóm. Với bản đồ nhiệt tỷ lệ tin ghi lương, cỡ mẫu của ô được tính trên \emph{tổng số tin} của nhóm, vì tin thiếu lương cũng thuộc mẫu số.
+
+\clearpage
 \muc{Kết quả phân tích}
-\tieu{Ngành đăng nhiều tin và ngành có lương cao}
+\tieu{Số tin và mức lương theo ngành}
 \chart{01_nganh.png}{Số tin tuyển dụng và tỷ lệ tin ghi lương theo ngành. Nét đứt là tỷ lệ của toàn mẫu.}{fig:industry}
 
 Hospitals and Health Care có 15.832 tin, nhiều nhất trong mẫu. Tuy vậy, chỉ 3.868 tin trong ngành có thông tin lương (24,43\%), và 3.807 tin đủ điều kiện tính trung vị. Trong nhóm Entry level của ngành, 1.227 trên 6.334 tin có lương hợp lệ (19,37\%), với trung vị 52.416 USD/năm. Đây là số liệu tham khảo cho phần tin công bố lương và đạt điều kiện phân tích.
@@ -244,20 +301,32 @@ Trong hai nhóm có nhiều tin nhất, Entry level có trung vị 53.004,40 USD
 
 \begin{table}[!ht]
 \centering
-\caption{Số tin và lương theo cấp, trích bảng \code{b8\_kinh\_nghiem.csv}}
-\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\caption{Số tin và lương theo cấp, đối chiếu với \code{b8\_kinh\_nghiem.csv}}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
 \toprule
-\textbf{Cấp} & \textbf{Số tin} & \textbf{Lương hợp lệ} & \textbf{Trung vị (USD/năm)}\\
+\textbf{Cấp} & \textbf{Số tin} & \textbf{Lương hợp lệ} & \textbf{Tỷ lệ} & \textbf{Trung vị (USD/năm)}\\
 \midrule
-Entry level & 33.812 & 8.506 & 53.004,40\\
-Mid-Senior level & 38.934 & 12.187 & 108.316\\
-Executive & 1.168 & 362 & 190.000\\
-Chưa rõ cấp & 25.847 & 7.290 & 79.613,50\\
+Internship & 1.358 & 354 & 26,07\% & 48.880\\
+Entry level & 33.812 & 8.506 & 25,16\% & 53.004,40\\
+Associate & 9.283 & 3.629 & 39,09\% & 75.000\\
+Mid-Senior level & 38.934 & 12.187 & 31,30\% & 108.316\\
+Director & 3.564 & 1.220 & 34,23\% & 166.525\\
+Executive & 1.168 & 362 & 30,99\% & 190.000\\
+Chưa rõ cấp & 25.847 & 7.290 & 28,20\% & 79.613,50\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Biểu đồ hộp cho thấy các khoảng giữa của một số cấp liền kề vẫn chồng lên nhau. Do đó, biết cấp kinh nghiệm mới cho một mốc tham chiếu, còn mức của từng tin có thể khác đáng kể. Nhóm Executive có trung vị cao nhất trong sáu cấp, nhưng chỉ dựa trên 362 mức lương hợp lệ. Bảng tổng hợp giữ riêng 25.847 tin chưa rõ cấp để phản ánh đầy đủ mẫu.
+Các khoảng tứ phân vị vẫn chồng lên nhau. Chẳng hạn, khoảng giữa của Entry level là 40.622,40--77.500 USD/năm và của Mid-Senior level là 77.220--140.400 USD/năm. Các khoảng này mô tả 50\% mức lương ở giữa từng nhóm. Executive có trung vị cao nhất trong sáu cấp xác định, dựa trên 362 quan sát. Nhóm chưa rõ cấp vẫn có mặt trong bảng để phản ánh đầy đủ mẫu.
+
+\clearpage
+\tieu{So sánh các ngành ở cùng cấp kinh nghiệm}
+\chart{05_luong_nganh_cap.png}{Trung vị lương năm theo ngành và cấp. Số \emph{n} trong mỗi ô là số tin có lương hợp lệ. Director+ gộp Director và Executive.}{fig:industry-level}
+
+So sánh ngành trong cùng một cấp giúp thấy phần chênh lệch mà trung vị tính chung có thể che khuất. Ở Entry level, Software Development có trung vị 95.000 USD/năm trên 243 quan sát, còn Retail có trung vị 37.440 USD/năm trên 810 quan sát. Khoảng cách là 57.560 USD/năm trong phần mẫu đủ điều kiện.
+
+Thứ tự giữa các cấp cũng có thể đổi tùy ngành. Với Retail, trung vị của Associate là 61.500 USD/năm trên 103 tin, cao hơn mức 49.478 USD/năm trên 596 tin ở Mid-Senior level. Trong toàn mẫu, thứ tự của hai cấp này đi theo chiều ngược lại. Vì vậy, khi tham khảo mức lương cho một nhóm cụ thể, nên dùng cả ngành và cấp, đồng thời đọc kèm số quan sát.
 
 \clearpage
 \tieu{Số tin và lương theo quy mô doanh nghiệp}
@@ -265,7 +334,33 @@ Biểu đồ hộp cho thấy các khoảng giữa của một số cấp liền
 
 Mã 7 chiếm 9,00\% số công ty biết quy mô nhưng đóng góp 36,82\% số tin trong nhóm này. Mã 7 có 40.239 tin từ 1.953 công ty, trung bình 20,60 tin/công ty. Mã 1 có 8.616 tin từ 4.348 công ty, tương đương 1,98 tin/công ty. Các tỷ lệ mô tả số tin đã đăng trên LinkedIn trong thời gian quan sát.
 
-Để so lương, nhóm giữ cố định ngành và cấp kinh nghiệm, sau đó tìm khoảng cách giữa trung vị cao nhất và thấp nhất trong những mã đủ mẫu. Với ngưỡng 30 tin có lương hợp lệ mỗi mã, 57 tổ hợp ngành và cấp có ít nhất hai mã để đối chiếu. Chênh lệch lớn nhất thuộc Mid-Senior level trong ngành Technology, Information and Internet. Mã 7 đạt 196.012,50 USD/năm trên 36 tin, còn mã 1 đạt 125.000 USD/năm trên 31 tin. Khoảng cách là 71.012,50 USD/năm.
+\begin{table}[!ht]
+\centering\small
+\caption{Số tin và số công ty theo mã quy mô, từ \code{b7\_doanh\_nghiep.csv}}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{Mã quy mô} & \textbf{Số tin} & \textbf{Số công ty} & \textbf{Tỷ trọng tin} & \textbf{Tỷ trọng công ty}\\
+\midrule
+1 & 8.616 & 4.348 & 7,88\% & 20,04\%\\
+2 & 12.536 & 4.956 & 11,47\% & 22,84\%\\
+3 & 8.713 & 3.107 & 7,97\% & 14,32\%\\
+4 & 8.438 & 2.333 & 7,72\% & 10,75\%\\
+5 & 20.270 & 3.918 & 18,55\% & 18,06\%\\
+6 & 10.480 & 1.083 & 9,59\% & 4,99\%\\
+7 & 40.239 & 1.953 & 36,82\% & 9,00\%\\
+\midrule
+Tổng & 109.292 & 21.698 & 100\% & 100\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đối chiếu trong cùng ngành và cấp cho thấy ở ngưỡng 30 có 57 cặp so sánh được. Khoảng cách lớn nhất thuộc Mid-Senior level trong Technology, Information and Internet. Mã 7 có trung vị 196.012,50 USD/năm trên 36 tin, còn mã 1 đạt 125.000 USD/năm trên 31 tin. Chênh lệch là 71.012,50 USD/năm.
+
+\clearpage
+\tieu{Tỷ lệ công bố lương và độ nhạy của so sánh quy mô}
+\chart{07_do_phu.png}{Tỷ lệ tin có thông tin lương theo quy mô và cấp. Số \emph{n} là tổng số tin trong mỗi ô.}{fig:coverage}
+
+Trong nhóm Entry level, mã 1 có tỷ lệ công bố lương 33,6\% trên 1.123 tin. Ở mã 7, tỷ lệ này là 22,6\% trên 14.846 tin. Do đó, một mã có nhiều tin hơn vẫn có thể có tỷ lệ công bố lương thấp hơn. Trung vị ở mỗi mã chỉ đại diện cho các tin đạt điều kiện lương của mã đó.
 
 \begin{table}[!ht]
 \centering\small
@@ -281,7 +376,7 @@ Mã 7 chiếm 9,00\% số công ty biết quy mô nhưng đóng góp 36,82\% s�
 \end{tabularx}
 \end{table}
 
-Khi nâng ngưỡng lên 50, cả hai mã trong phép so sánh trên đều thiếu quan sát. Tổ hợp có chênh lệch lớn nhất chuyển sang Financial Services ở nhóm chưa rõ cấp. Vì vậy, kết quả lớn nhất cần được đọc cùng số quan sát và ngưỡng đã chọn.
+Ở ngưỡng 30, trung vị của 57 mức chênh lệch là 16.900 USD/năm. Mức 71.012,50 USD/năm là giá trị lớn nhất. Khi nâng ngưỡng lên 50, hai mã tạo ra giá trị cực đại ở ngưỡng 30 đều thiếu quan sát. Tổ hợp có chênh lệch lớn nhất chuyển sang Financial Services ở nhóm chưa rõ cấp. Giá trị lớn nhất cần được đọc cùng ngưỡng và cỡ mẫu của hai mã.
 
 \clearpage
 \muc{Kiểm chứng và tái lập}
@@ -315,10 +410,17 @@ python -m pytest -q tests
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 \end{verbatim}
 
-Chương trình ghi tám bảng, bảy hình, nhật ký và \code{tom\_tat.json} trong \code{ket\_qua/}. Báo cáo dùng ngưỡng 30 và cấu hình năm 2024. Thay đổi cấu hình sẽ tạo một lần phân tích khác.
+Chương trình ghi tám bảng, bảy hình, nhật ký và \code{tom\_tat.json} trong \code{ket\_qua/}. Báo cáo dùng ngưỡng 30 và cấu hình năm 2024. Khi chạy lại trên cùng bốn CSV và phiên bản thư viện đã ghim, cả tám bảng và bảy ảnh khớp từng byte với bản nộp. Các chỉ tiêu JSON cũng khớp. Trường thời gian chạy được ghi riêng cho mỗi lần chạy.
 
 \clearpage
-\muc{Giới hạn của kết quả}
+\muc{Kết luận và giới hạn}
+\tieu{Trả lời câu hỏi phân tích}
+
+Hospitals and Health Care đứng đầu về số tin. Trong ngành này, Entry level có 6.334 tin và trung vị 52.416 USD/năm trên 1.227 mức lương hợp lệ. Xét tất cả các ngành, trung vị của Mid-Senior level là 108.316 USD/năm, so với 53.004,40 USD/năm của Entry level.
+
+Trong phần mẫu biết quy mô, các công ty mã 7 chiếm 9,00\% số công ty và đóng góp 36,82\% số tin. Chênh lệch lương lớn nhất giữa hai mã ở ngưỡng 30 được quan sát trong một cặp ngành và cấp cụ thể. Khi đổi ngưỡng cỡ mẫu, cặp có chênh lệch lớn nhất cũng có thể đổi.
+
+\tieu{Giới hạn diễn giải}
 \textbf{Khoảng thời gian và phạm vi.} Dữ liệu sạch chỉ bao phủ từ 24/03 đến 20/04/2024 theo UTC. Kết quả mô tả mẫu tin này. Số tin đăng cũng không cho biết số người được tuyển, vì một tin có thể tuyển nhiều vị trí hoặc kết thúc mà chưa tuyển được ai.
 
 \textbf{Mức lương chỉ quan sát được trên một phần mẫu.} Tỷ lệ có lương hợp lệ là 29,44\% và thay đổi giữa các nhóm. Nếu xác suất công bố lương có liên quan đến mức trả, trung vị quan sát có thể lệch so với trung vị của toàn bộ tin. Mức đăng tuyển cũng có thể khác với mức trong hợp đồng.
@@ -327,6 +429,7 @@ Chương trình ghi tám bảng, bảy hình, nhật ký và \code{tom\_tat.json
 
 \textbf{Quy tắc nhận diện trùng có thể gộp nhầm.} Hai vị trí khác nhau đôi khi có cùng công ty, chức danh, địa điểm và tập ngành. Ngược lại, một tin đăng lại với chức danh đã sửa có thể thoát quy tắc lọc. Số tin theo ngành do đó phụ thuộc vào cách định nghĩa bản ghi trùng.
 
+\clearpage
 \muc{Phân công và lịch sử làm việc}
 \begin{table}[!ht]
 \centering
@@ -344,5 +447,22 @@ Chương trình ghi tám bảng, bảy hình, nhật ký và \code{tom\_tat.json
 \end{table}
 
 Nhóm đếm commit của từng thành viên trên các nhánh GitHub bằng \code{git shortlog -sn --all}. Hai tên tác giả \code{lmytai} và \code{Le My Tai} cùng thuộc về Lê Mỹ Tài.
+
+\muc{Tệp đối chiếu số liệu}
+\begin{table}[!ht]
+\centering\small
+\caption{Vị trí kiểm tra lại các số liệu trong báo cáo}
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}Y@{}}
+\toprule
+\textbf{Nội dung} & \textbf{Tệp trong bản nộp}\\
+\midrule
+Nguồn và cách lấy dữ liệu & Tệp \code{CACH\_LAY\_DU\_LIEU.md} trong \code{data/raw/} liệt kê đường dẫn, kích thước và mã kiểm tra của bốn CSV.\\
+Thống kê sau ghép và làm sạch & \code{nhat\_ky.log} ghi nguyên nhân mất dòng. \code{tom\_tat.json} ghi số dòng, các bộ đếm và kết quả chính.\\
+Kết quả theo ngành và cấp & Bảng \code{b1} nhóm theo ngành và cấp. Bảng \code{b4} và \code{b5} xếp hạng toàn mẫu theo ngành và lương Entry level. Bảng \code{b8} tổng hợp theo cấp trên toàn mẫu.\\
+Kết quả về quy mô & Bảng \code{b2} tổng hợp theo ngành, cấp và mã. Bảng \code{b3} ghi hai mã tạo chênh lệch trong cùng nhóm. Bảng \code{b6} và \code{b7} ghi lương, số tin và cơ cấu công ty theo mã.\\
+Biểu đồ và notebook & Các PNG gốc nằm trong \code{ket\_qua/hinh/}. Notebook khảo sát đọc dữ liệu gốc. Notebook tổng hợp trình bày số liệu sau làm sạch và lưu sẵn bảng, hình.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \end{document}
