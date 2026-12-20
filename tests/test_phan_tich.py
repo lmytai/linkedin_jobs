@@ -90,3 +90,4 @@ def test_lap_bang_so_sanh_theo_nguong():
     assert len(bang) == 1
     assert bang.iloc[0]["chenh_lech_usd_nam"] == 50000
     assert phan_tich.lap_bang(df, n=3)["so_sanh_quy_mo"].empty
+    
