@@ -3,8 +3,6 @@
 **MTH10605 · Lớp 24TTH · Nhóm 13**  
 Lê Mỹ Tài · Châu Hữu Lợi · Nguyễn Hoàng Phúc · Đỗ Thành Kiên
 
-[Đọc trang tổng quan đồ án](tai_lieu/TONG_QUAN.md)
-
 ## Cau hoi phan tich
 
 Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?
