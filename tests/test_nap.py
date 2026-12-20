@@ -28,6 +28,7 @@ def test_ghep_cong_ty_giu_tin_thieu_va_khong_khop_ma(tmp_path):
             "company_id": [10],
             "company_size": [3],
         }
+        
     ).to_csv(tmp_path / "companies.csv", index=False)
     cau_hinh_nap = {
         "postings": {
