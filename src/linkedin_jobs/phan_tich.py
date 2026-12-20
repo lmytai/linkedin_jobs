@@ -193,7 +193,6 @@ class PhanTichLinkedIn:
                 - ty_le_co_luong: Tỷ lệ tin có lương hợp lệ.
                 - do_phu: Tỷ lệ tin có thông tin lương.
         """
-
         bang = tin.groupby(theo, dropna=False, observed=True, as_index=False).agg(
             so_tin=("job_id", "size"),
             so_tin_co_luong=("_luong", "count"),
