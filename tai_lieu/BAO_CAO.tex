@@ -86,15 +86,13 @@ Nguyễn Hoàng Phúc & 24110223\\
 
 \setcounter{page}{1}
 \hypersetup{pageanchor=true}
-\muc{Câu hỏi và tóm tắt kết quả}
+\muc{Câu hỏi phân tích}
 \noteband{\textbf{Trong mẫu LinkedIn, số tin tuyển dụng và lương năm trung vị khác nhau bao nhiêu theo ngành, cấp kinh nghiệm và quy mô doanh nghiệp?}}
 
-Một ngành có nhiều tin có thể cho người tìm việc nhiều lựa chọn. Muốn so sánh mức lương giữa các ngành, cần biết thêm có bao nhiêu tin thực sự cung cấp mức lương có thể quy đổi và đối chiếu. Báo cáo trình bày đồng thời số tin, số quan sát lương hợp lệ và mức lương trung vị.
-
-Đơn vị phân tích là một tin tuyển dụng, nhận diện bằng \code{job\_id}. Nhóm đếm tin theo ngành và cấp kinh nghiệm, rồi so sánh các mã quy mô trong cùng ngành và cấp. Trung vị được tính trên lương năm bằng USD đủ điều kiện. Tin thiếu lương vẫn được tính khi mô tả số tin tuyển dụng.
+Số tin phản ánh lượng cơ hội được đăng trong mẫu. Mức lương chỉ so sánh được trên các tin có lương năm bằng USD và đạt điều kiện phân tích. Vì vậy, báo cáo trình bày số tin, cỡ mẫu lương và trung vị bên cạnh nhau để người đọc biết mỗi con số dựa trên nhóm tin nào.
 
 \tieu{Kết quả tóm tắt}
-Trong 113.966 tin giữ lại từ 24/03 đến 20/04/2024 theo UTC, có 33.548 tin đủ điều kiện tính lương trung vị. Trung vị trên phần này là \textbf{83.200 USD/năm}. Hospitals and Health Care có nhiều tin nhất với 15.832 tin. Trung vị của Mid-Senior level bằng khoảng 2,04 lần mức của Entry level. Các công ty mang mã quy mô 7 đăng 36,82\% số tin trong phần mẫu biết quy mô.
+Trong mẫu từ 24/03 đến 20/04/2024 theo UTC, 33.548 trên 113.966 tin sau làm sạch có lương hợp lệ. Trung vị của nhóm này là \textbf{83.200 USD/năm}. Hospitals and Health Care đứng đầu về số tin. Chênh lệch trung vị theo ngành, cấp và quy mô được trình bày ở mục~\ref{sec:ket-qua}.
 
 \begingroup
 \setlength{\parskip}{2pt}
@@ -139,15 +137,15 @@ Notebook \code{1.0-khao-sat-ban-dau.ipynb} khảo sát ô thiếu, giá trị l�
 
 \begin{table}[!ht]
 \centering\small
-\caption{Bản ghi bị loại, tính trên 123.849 tin sau ghép}
+\caption{Số tin bị loại theo thứ tự lọc, tính trên 123.849 tin sau ghép}
 \begin{tabularx}{\linewidth}{@{}Yrrl@{}}
 \toprule
-\textbf{Vấn đề} & \textbf{Trước} & \textbf{Tỷ lệ} & \textbf{Sau xử lý}\\
+\textbf{Vấn đề} & \textbf{Số tin loại} & \textbf{Tỷ lệ} & \textbf{Còn lại}\\
 \midrule
-Thiếu mã hoặc tên công ty & 1.719 & 1,39\% & 0\\
-Nghi đăng lặp, số dòng dư & 8.164 & 6,59\% & 0 theo quy tắc\\
+Thiếu mã hoặc tên công ty & 1.719 & 1,39\% & 122.130\\
+Nghi đăng lặp, số dòng dư & 8.164 & 6,59\% & 113.966\\
 \midrule
-\textbf{Tổng số tin bị loại} & \textbf{9.883} & \textbf{7,98\%} & \textbf{113.966 tin còn lại}\\
+\textbf{Tổng số tin bị loại} & \textbf{9.883} & \textbf{7,98\%} & \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -170,15 +168,15 @@ Hai cận cùng 1 USD đã xác minh & 1 (0,0009\%) & 0 & Xóa mức lương, gi
 \end{tabularx}
 \end{table}
 
-Chương trình điền mức lương đại diện bằng trung điểm của hai cận hoặc cận duy nhất có sẵn. Hai lỗi kỳ lương được sửa sau khi đối chiếu mô tả tin. Chẳng hạn, tin \code{3894904665} ghi 14,50--15,25 USD/giờ. Trung điểm 14,875 nhân với 2.080 giờ cho 30.940 USD/năm. Với tin \code{3891257272}, mô tả có nhiều mức theo bang nên nhóm bỏ giá trị lương sai và giữ bản ghi. Hai thống kê về \code{med\_salary} được đối chiếu trên cùng tập tin để tránh nhầm tác động của việc điền ô với tác động của việc loại dòng.
+Hai lỗi kỳ lương được sửa sau khi đối chiếu mô tả gốc. Tin \code{3894904665} ghi 14,50--15,25 USD/giờ. Trung điểm 14,875 nhân với 2.080 giờ cho 30.940 USD/năm. Tin \code{3891257272} có hai cận cùng bằng 1 USD, trong khi mô tả ghi nhiều khoảng lương theo bang. Nhóm xóa các mức lương sai và giữ tin.
  
-\noteband{\textbf{Lỗi kiểu và lọc mẫu lương.} Chương trình ghi nhận 0 lỗi kiểu và 2 nhãn cần chuẩn hóa trong lần chạy này. Hai nhãn kỳ lương ban đầu đều có trong danh mục kỳ lương. Sai sót được phát hiện khi đọc nội dung tin và đối chiếu với nhãn đã gắn.}
+\noteband{\textbf{Kiểm tra kiểu dữ liệu.} Lần chạy ghi nhận 0 lỗi kiểu. Hai nhãn kỳ lương được sửa đều hợp lệ về định dạng nhưng gắn sai kỳ so với mô tả tin.}
 
 \clearpage
 \muc{Thiết kế lớp}
 \begin{figure}[!ht]
 \centering
-\begin{tikzpicture}[
+\resizebox{.88\linewidth}{!}{\begin{tikzpicture}[
   box/.style={draw=Teal!65,fill=Pale,rounded corners=2pt,
     align=center,minimum height=10mm,text width=4.1cm,font=\small\sffamily},
   base/.style={box,fill=Navy,text=white,draw=Navy},
@@ -203,44 +201,20 @@ Chương trình điền mức lương đại diện bằng trung điểm của h
 \draw[contains] (ve.west) -- (pt.east) node[rel,midway,above] {chứa};
 \draw[uses] (ve.east) -- (children.west) node[rel,midway,above] {gọi};
 \draw[inherit] (children.north) -- (bieu.south) node[rel,midway,left] {kế thừa};
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{Các quan hệ kế thừa, chứa và sử dụng trong chương trình}
 \label{fig:classes}
 \end{figure}
 
-\tieu{Kế thừa cho các lớp có cùng giao diện}
-\code{NguonDuLieu} yêu cầu hai lớp con cung cấp \code{doc()}. \code{NguonCsvTheoKhoi} đọc bảng tin theo từng khối 10.000 dòng để giảm tải khi đọc. Bảng cuối vẫn cần đủ bộ nhớ để ghép. \code{NguonCsv} đọc các bảng nhỏ. \code{NapLinkedIn} sử dụng hai cách đọc qua cùng một giao diện. Tương tự, bảy lớp con của \code{BieuDo} triển khai \code{ve()} theo từng dạng hình.
+\tieu{Kế thừa và quan hệ chứa}
+\code{NguonCsv} và \code{NguonCsvTheoKhoi} cùng cài đặt \code{doc()} của \code{NguonDuLieu}. \code{NapLinkedIn} giữ các đối tượng đọc và gọi chung giao diện này. Bảng tin được đọc từng khối 10.000 dòng để giảm tải lúc đọc, nhưng bảng đã ghép vẫn nằm trong bộ nhớ.
 
-\tieu{Quan hệ chứa để dùng chung dữ liệu và quy tắc}
-\code{NapLinkedIn} giữ các đối tượng nguồn đọc. \code{VeBieuDoLinkedIn} nhận đối tượng \code{PhanTichLinkedIn} và có thể vẽ trực tiếp từ bảng đã tổng hợp. Khi chạy toàn bộ, chương trình dùng lại bảng đó để xuất CSV và vẽ hình, giúp các đầu ra thống nhất về ngưỡng mẫu.
+Bảy lớp biểu đồ cài đặt \code{ve()} của \code{BieuDo}. \code{VeBieuDoLinkedIn} nhận một đối tượng \code{PhanTichLinkedIn}. Khi chạy toàn bộ, bộ vẽ nhận lại các bảng đã tính, nhờ đó CSV, JSON và biểu đồ áp dụng cùng cách đếm và cùng ngưỡng mẫu.
 
-\noteband{\textbf{Luồng xử lý.} \code{chay.py} lần lượt nạp, làm sạch, phân tích và vẽ. \code{CauHinh} đọc YAML. \code{LamSachLinkedIn} chuẩn hóa bảng đã ghép. Chương trình dùng \code{DuLieuKhongHopLeError} để báo lỗi dữ liệu.}
+\tieu{Giao diện công khai và vai trò của cấu hình}
+Các hàm \code{nap\_du\_lieu}, \code{lam\_sach}, \code{thong\_ke\_lam\_sach}, \code{tong\_hop}, \code{tra\_loi\_cau\_hoi} và \code{ve\_bieu\_do} chuyển lời gọi cho các lớp phụ trách. \code{chay.py} điều phối giai đoạn và ghi tệp, còn bảng đầu vào của \code{lam\_sach} được giữ nguyên.
 
-\clearpage
-\tieu{Giao diện công khai và cách chạy từng bước}
-
-Gói \code{linkedin\_jobs} công khai sáu hàm. Mỗi hàm chuyển lời gọi cho lớp phụ trách. Điểm vào \code{chay.py} điều phối các giai đoạn và ghi tệp theo đường dẫn trong \code{cau\_hinh.yaml}.
-
-\begin{table}[!ht]
-\centering\small
-\caption{Sáu hàm công khai và kết quả trả về}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
-\toprule
-\textbf{Hàm} & \textbf{Đầu vào và đầu ra}\\
-\midrule
-\code{nap\_du\_lieu} & Nhận thư mục nguồn, trả bảng ghép theo mã tin.\\
-\code{lam\_sach} & Nhận bảng ghép, trả bảng sạch trên bản sao.\\
-\code{thong\_ke\_lam\_sach} & Nhận bảng trước và sau làm sạch, trả bốn bộ đếm theo quy định.\\
-\code{tong\_hop} & Nhận bảng sạch và danh sách cột nhóm, trả số tin, tỷ lệ và trung vị.\\
-\code{tra\_loi\_cau\_hoi} & Nhận bảng sạch, trả các chỉ số chính theo cấu hình.\\
-\code{ve\_bieu\_do} & Nhận bảng sạch và thư mục đầu ra, trả danh sách đường dẫn ảnh.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\code{CauHinh} hỗ trợ truy cập theo khóa qua \code{\_\_getitem\_\_}. Khóa thiếu dẫn đến thông báo lỗi cấu hình. \code{\_\_repr\_\_} cung cấp tên tệp YAML để ghi nhật ký, còn thuộc tính \code{goc\_repo} xác định gốc cho các đường dẫn. Phương thức tĩnh \code{dien\_med\_salary} tự tính mức đại diện từ các cột lương đầu vào.
-
-Khi chạy riêng, bước nạp tạo CSV trong \code{data/interim/}. Bước làm sạch đọc CSV này và ghi vào \code{data/processed/}. Bước phân tích và bước vẽ có thể đọc bảng sạch để chạy riêng. Để cập nhật cả bảng, hình và JSON đồng thời, nhóm dùng giai đoạn \code{tat-ca}.
+\code{CauHinh} đọc YAML, hỗ trợ tra mục bằng \code{\_\_getitem\_\_}, ghi tên tệp qua \code{\_\_repr\_\_} và xác định gốc đường dẫn qua thuộc tính \code{goc\_repo}. \code{LamSachLinkedIn} dùng phương thức tĩnh \code{dien\_med\_salary} để tính mức đại diện. Lỗi dữ liệu hoặc cấu hình được báo qua \code{DuLieuKhongHopLeError}.
 
 \clearpage
 \muc{Phương pháp tính các chỉ tiêu}
@@ -271,7 +245,7 @@ Với mỗi cặp ngành và cấp kinh nghiệm, nhóm tính trung vị riêng 
 Ngưỡng 30 áp dụng khi báo cáo so sánh lương giữa các nhóm. Với bản đồ nhiệt tỷ lệ tin ghi lương, cỡ mẫu của ô được tính trên \emph{tổng số tin} của nhóm, vì tin thiếu lương cũng thuộc mẫu số.
 
 \clearpage
-\muc{Kết quả phân tích}
+\muc{Kết quả phân tích}\label{sec:ket-qua}
 \tieu{Số tin và mức lương theo ngành}
 \chart{01_nganh.png}{Số tin tuyển dụng và tỷ lệ tin ghi lương theo ngành. Nét đứt là tỷ lệ của toàn mẫu.}{fig:industry}
 
@@ -324,9 +298,9 @@ Các khoảng tứ phân vị vẫn chồng lên nhau. Chẳng hạn, khoảng g
 \tieu{So sánh các ngành ở cùng cấp kinh nghiệm}
 \chart{05_luong_nganh_cap.png}{Trung vị lương năm theo ngành và cấp. Số \emph{n} trong mỗi ô là số tin có lương hợp lệ. Director+ gộp Director và Executive.}{fig:industry-level}
 
-So sánh ngành trong cùng một cấp giúp thấy phần chênh lệch mà trung vị tính chung có thể che khuất. Ở Entry level, Software Development có trung vị 95.000 USD/năm trên 243 quan sát, còn Retail có trung vị 37.440 USD/năm trên 810 quan sát. Khoảng cách là 57.560 USD/năm trong phần mẫu đủ điều kiện.
+Ở Entry level, trung vị của Software Development là 95.000 USD/năm trên 243 tin có lương hợp lệ. Trung vị của Retail là 37.440 USD/năm trên 810 tin. Hai ngành chênh 57.560 USD/năm khi xét cùng cấp kinh nghiệm.
 
-Thứ tự giữa các cấp cũng có thể đổi tùy ngành. Với Retail, trung vị của Associate là 61.500 USD/năm trên 103 tin, cao hơn mức 49.478 USD/năm trên 596 tin ở Mid-Senior level. Trong toàn mẫu, thứ tự của hai cấp này đi theo chiều ngược lại. Vì vậy, khi tham khảo mức lương cho một nhóm cụ thể, nên dùng cả ngành và cấp, đồng thời đọc kèm số quan sát.
+Thứ tự giữa các cấp thay đổi tùy ngành. Với Retail, trung vị của Associate là 61.500 USD/năm trên 103 tin, cao hơn mức 49.478 USD/năm trên 596 tin ở Mid-Senior level. Trong toàn mẫu, trung vị của Mid-Senior level cao hơn Associate.
 
 \clearpage
 \tieu{Số tin và lương theo quy mô doanh nghiệp}
@@ -398,9 +372,7 @@ Vẽ và chạy toàn bộ & Xuất đủ bảy ảnh PNG. Mẫu tích hợp có
 Bộ kiểm thử gồm 82 ca và đã chạy thành công trên Windows với Python 3.14.7. Trong mẫu \code{ky\_luong.csv}, hai dòng giống nhau còn một dòng sau làm sạch. Kiểm thử đối chiếu nhãn kỳ lương đã sửa, mức 30.940 USD/năm và số dòng bị loại.
 
 \tieu{Đối chiếu trên bộ dữ liệu thật}
-Sau khi loại 1.719 dòng thiếu thông tin công ty và 8.164 dòng nghi đăng lặp, số tin giảm từ 123.849 xuống 113.966. Bảng theo cấp kinh nghiệm cũng cộng về đúng số này khi tính cả nhóm chưa rõ cấp.
-
-Có 34.080 tin có ít nhất một mức lương (29,90\% số tin sạch). Trong đó, 33.548 tin có lương năm bằng USD trong khoảng 15.000--500.000 USD/năm (29,44\% số tin sạch). Trong 532 tin có ghi lương nhưng bị loại khỏi phép tính, 13 tin ghi mức lương bằng tiền tệ khác USD và 519 tin có lương năm USD nằm ngoài khoảng trên. Trung vị 83.200 USD/năm được tính từ 33.548 quan sát này.
+Bảng theo cấp cộng lại thành 113.966 tin, bằng số dòng của bảng sạch. Trong 34.080 tin ghi lương, có 532 tin bị loại khỏi phép tính trung vị. Trong số đó, 13 tin ghi lương bằng tiền tệ khác USD và 519 tin có lương năm USD nằm ngoài khoảng 15.000--500.000. Số quan sát dùng tính trung vị còn 33.548, bằng tổng số tin có lương hợp lệ trong bảng theo cấp.
 
 \tieu{Cách chạy lại}
 Sau khi đặt bốn tệp dữ liệu đúng đường dẫn và cài phiên bản thư viện trong \code{requirements.txt}, chạy từ thư mục gốc của đồ án.
