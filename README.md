@@ -49,7 +49,6 @@ Kiểm thử dùng mẫu nhỏ, chạy được trước khi tải dữ liệu t
 - Đường dẫn trong YAML tính từ thư mục chứa `chay.py`. Chương trình tạo thư mục đầu ra nếu thiếu. Mỗi bước hoàn tất in một dòng `[xong]`. Lỗi trả mã khác 0.
 - Để thử ngưỡng mới, thay `phan_tich.nguong_co_luong` trong bản sao YAML và truyền tên bản sao qua `--cau-hinh`. Giữ 30 khi đối chiếu báo cáo.
 - Báo cáo dùng tin đăng năm 2024 theo UTC. Để khảo sát năm khác, đổi `lam_sach.nam` trong bản sao YAML và chạy lại `tat-ca` với `--cau-hinh`. Nếu không có tin đúng năm, chương trình dừng và báo năm đã chọn.
-- Trước khi nộp, thay bốn mã `00000000` bằng MSSV thật trong `du_an`, đối chiếu `PHAN_CONG.md` với `git shortlog -sn HEAD` và cập nhật bìa tài liệu. Sau đó chạy lại toàn bộ.
 
 ## Cau truc thu muc
 
