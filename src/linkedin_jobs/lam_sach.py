@@ -23,7 +23,6 @@ COT_BAT_BUOC = {
     *COT_LUONG_GOC,
 }
 
-
 class LamSachLinkedIn:
 
     def __init__(self, nam: int, quy_tac: dict | None = None) -> None:
