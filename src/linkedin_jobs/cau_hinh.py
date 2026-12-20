@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 from .lop_co_so import DuLieuKhongHopLeError
+
 NGUON = ("postings", "job_industries", "industries", "companies")
 BANG = (
     "nganh_kinh_nghiem", "quy_mo", "so_sanh_quy_mo", "top_nganh",
@@ -11,6 +12,7 @@ HINH = (
     "nganh", "tuong_quan", "co_cau", "phan_bo", "luong_nganh_cap",
     "quy_mo", "do_phu",
 )
+
 class CauHinh:
     """Giải quyết đường dẫn theo gốc dự án và kiểm tra quy tắc từ YAML.
     Tham số:
@@ -41,6 +43,7 @@ class CauHinh:
             self._kiem_tra_duong_dan()
         except (KeyError, TypeError, ValueError) as loi:
             raise DuLieuKhongHopLeError(f"{duong_dan.name}: {loi}") from loi
+            
     @classmethod
     def tu_yaml(cls, duong_dan: str | Path = "cau_hinh.yaml") -> "CauHinh":
         """Đọc tệp YAML và tạo đối tượng CauHinh đã qua kiểm tra.
@@ -64,6 +67,7 @@ class CauHinh:
         if not isinstance(du_lieu, dict):
             raise DuLieuKhongHopLeError(f"{tep.name}: cần một ánh xạ YAML.")
         return cls(du_lieu, tep, goc)
+        
     @property
     def goc_repo(self) -> Path:
         """Lấy thư mục gốc dùng để xác định vị trí các tệp trong dự án.
@@ -75,6 +79,7 @@ class CauHinh:
             Không có.
         """
         return self._goc_repo
+        
     def __getitem__(self, khoa: str) -> Any:
         """Lấy một mục cấu hình bằng cú pháp cau_hinh[khoa].
         Tham số:
@@ -87,6 +92,7 @@ class CauHinh:
         if khoa not in self._du_lieu:
             raise DuLieuKhongHopLeError(f"Thiếu khóa cấu hình '{khoa}'")
         return self._du_lieu[khoa]
+        
     def __repr__(self) -> str:
         """Tạo chuỗi biểu diễn đối tượng kèm tên tệp cấu hình.
         Tham số:
