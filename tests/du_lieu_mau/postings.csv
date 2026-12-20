@@ -1,0 +1,7 @@
+job_id,company_id,company_name,title,location,min_salary,med_salary,max_salary,normalized_salary,currency,pay_period,formatted_experience_level,listed_time
+101,10,A,Analyst,Boston,40000,,60000,50000,USD,YEARLY,Entry level,1704067200000
+102,10,A,Engineer,Boston,50000,,90000,70000,USD,YEARLY,Entry level,1704067200000
+103,20,B,Analyst,Denver,80000,,120000,100000,USD,YEARLY,Entry level,1704067200000
+104,20,B,Engineer,Denver,90000,,150000,120000,USD,YEARLY,Entry level,1704067200000
+105,90,C,Manager,Denver,,,,,,,,1704067200000
+106,,,Designer,Denver,,,,,,,,1704067200000
